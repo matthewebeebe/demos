@@ -55,7 +55,7 @@ button{font-family:inherit;cursor:pointer}
 <body>
 <div id="app"></div>
 <template id="tpl">
-<div style="width:100%;min-height:100vh;background:#363636;display:flex;align-items:center;justify-content:center;overflow:hidden">
+<div data-root="1" style="width:100%;min-height:100vh;background:#363636;display:flex;align-items:center;justify-content:center;overflow:hidden">
 <div data-fit="1" style="position:relative;flex:none;width:657px;height:1071px">
 <div data-phone="1" style="position:absolute;left:0;top:0;width:657px;height:1071px;transform-origin:0 0;background:#363636;font-family:Inter,system-ui,sans-serif;color:#1c1c1c">
 <div style="position:absolute;left:60px;top:0;width:537px;height:1011px">
@@ -540,6 +540,13 @@ class Component extends DCLogic {
       box.style.height = ((side ? 1011 : 1071) * k) + 'px';
     };
     window.addEventListener('resize', this._fit);
+    // ?bg=2e2c28 on the address matches the page the demo is embedded in
+    const bg = (/[?&]bg=([0-9a-fA-F]{6})(?:&|$)/.exec(window.location.search) || [])[1];
+    if (bg && !document.querySelector('style[data-bg]')) {
+      const st = document.createElement('style'); st.setAttribute('data-bg', '1');
+      st.textContent = 'html,body,[data-root],[data-phone]{background:#' + bg + ' !important}';
+      document.head.appendChild(st);
+    }
     this._onFs = () => { this.setState({ fs: !!document.fullscreenElement }); this._fit(); };
     document.addEventListener('fullscreenchange', this._onFs);
     this._fit();
