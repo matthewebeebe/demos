@@ -43,7 +43,7 @@ button{font-family:inherit;cursor:pointer}
 [data-mscroll]::-webkit-scrollbar{display:none}
 .tdot.dotp{background:rgba(28,28,28,0.55) !important;box-shadow:0 0 0 7px rgba(255,255,255,0.45),0 2px 8px rgba(0,0,0,0.4) !important}
 .cap{position:absolute;left:0;top:1006px;width:657px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none}
-[data-side="1"] .cap{left:572px;top:auto;bottom:565px;width:200px;height:auto;align-items:flex-start;justify-content:flex-end;gap:8px;text-align:left}
+[data-side="1"] .cap{left:572px;top:auto;bottom:565px;width:260px;height:auto;align-items:flex-start;justify-content:flex-end;gap:10px;text-align:left}
 .rst:hover{border-color:#bdbdbd !important;color:#ffffff !important}
 .rst:focus-visible{outline:2px solid #ffffff;outline-offset:2px}
 .evname::placeholder{color:#555555}
@@ -340,8 +340,8 @@ button{font-family:inherit;cursor:pointer}
     </sc-if>
   </button>
   <div class="cap">
-    <div role="status" style="min-height:22px;font-size:16px;font-weight:600;line-height:22px;color:#f2f2f2">{{tourText}}</div>
-    <div style="font-size:12px;line-height:16px;color:#bdbdbd">{{tourHint}}</div>
+    <div role="status" style="min-height:28px;font-size:22px;font-weight:600;line-height:28px;color:#f2f2f2">{{tourText}}</div>
+    <div style="font-size:15px;line-height:20px;color:#c8c8c8">{{tourHint}}</div>
   </div>
   <div data-dot="1" class="tdot" aria-hidden="true" style="position:absolute;left:0;top:0;width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:rgba(255,255,255,0.6);border:2px solid #1c1c1c;box-shadow:0 0 0 2px rgba(255,255,255,0.85),0 2px 8px rgba(0,0,0,0.4);pointer-events:none;opacity:0;z-index:30;transform:translate(320px,520px)"></div>
 </div>
@@ -528,7 +528,7 @@ class Component extends DCLogic {
       const ph = document.querySelector('[data-phone]'), box = document.querySelector('[data-fit]');
       if (!ph || !box) return;
       // wide enough: captions sit beside the phone, above the two buttons; otherwise they go below it
-      const w = window.innerWidth, h = window.innerHeight, PAD = 150;
+      const w = window.innerWidth, h = window.innerHeight, PAD = 190;
       const cap = document.fullscreenElement ? 1.6 : 1;
       const kS = Math.min(cap, h / 1011, w / (657 + 2 * PAD)), kB = Math.min(cap, h / 1071, w / 657);
       const side = kS >= kB * 0.85, k = side ? kS : kB;
