@@ -42,6 +42,8 @@ button{font-family:inherit;cursor:pointer}
 .gp1{animation:gp1 .45s ease-out}
 [data-mscroll]::-webkit-scrollbar{display:none}
 .tdot.dotp{background:rgba(28,28,28,0.55) !important;box-shadow:0 0 0 7px rgba(255,255,255,0.45),0 2px 8px rgba(0,0,0,0.4) !important}
+.cap{position:absolute;left:0;top:1006px;width:657px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none}
+[data-side="1"] .cap{left:572px;top:auto;bottom:565px;width:200px;height:auto;align-items:flex-start;justify-content:flex-end;gap:8px;text-align:left}
 .rst:hover{border-color:#bdbdbd !important;color:#ffffff !important}
 .rst:focus-visible{outline:2px solid #ffffff;outline-offset:2px}
 .evname::placeholder{color:#555555}
@@ -329,7 +331,7 @@ button{font-family:inherit;cursor:pointer}
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 7h10v10H7z"></path></svg>
     </sc-if>
   </button>
-  <div style="position:absolute;left:0;top:1006px;width:657px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none">
+  <div class="cap">
     <div role="status" style="min-height:22px;font-size:16px;font-weight:600;line-height:22px;color:#f2f2f2">{{tourText}}</div>
     <div style="font-size:12px;line-height:16px;color:#bdbdbd">{{tourHint}}</div>
   </div>
@@ -517,10 +519,16 @@ class Component extends DCLogic {
     this._fit = () => {
       const ph = document.querySelector('[data-phone]'), box = document.querySelector('[data-fit]');
       if (!ph || !box) return;
-      const k = Math.min(1, window.innerHeight / 1071, window.innerWidth / 657);
+      // wide enough: captions sit beside the phone, above the two buttons; otherwise they go below it
+      const w = window.innerWidth, h = window.innerHeight, PAD = 150;
+      const kS = Math.min(1, h / 1011, w / (657 + 2 * PAD)), kB = Math.min(1, h / 1071, w / 657);
+      const side = kS >= kB * 0.85, k = side ? kS : kB;
+      if (side) box.setAttribute('data-side', '1'); else box.removeAttribute('data-side');
       ph.style.transform = 'scale(' + k + ')';
-      box.style.width = (657 * k) + 'px';
-      box.style.height = (1071 * k) + 'px';
+      ph.style.left = (side ? PAD * k : 0) + 'px';
+      ph.style.height = (side ? 1011 : 1071) + 'px';
+      box.style.width = ((side ? 657 + 2 * PAD : 657) * k) + 'px';
+      box.style.height = ((side ? 1011 : 1071) * k) + 'px';
     };
     window.addEventListener('resize', this._fit);
     this._fit();
@@ -615,12 +623,12 @@ class Component extends DCLogic {
     this.setState({ touring: true, tourText: '' });
     const alive = () => this._touring && this._tour === id;
     const STOP = {};
-    const sleep = (ms) => new Promise((r) => setTimeout(r, ms)).then(() => { if (!alive()) throw STOP; });
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms * 1.15)).then(() => { if (!alive()) throw STOP; });
     const q = (sel) => document.querySelector(sel);
     const phone = () => q('[data-phone]');
     const k = () => { const p = phone(); return (p.getBoundingClientRect().width / p.offsetWidth) || 1; };
     const dot = () => q('[data-dot]');
-    const say = (t) => { if (alive()) this.setState({ tourText: t }); };
+    const say = async (t) => { if (alive()) this.setState({ tourText: t }); if (t) await sleep(850); };
     const moveTo = async (cx, cy, ms) => {
       ms = ms == null ? 480 : ms;
       const r = phone().getBoundingClientRect(), d = dot();
@@ -675,7 +683,7 @@ class Component extends DCLogic {
       for (;;) {
         await sleep(700);
         // 1. block an hour
-        say('Tap an hour to block it.');
+        await say('Tap an hour to block it.');
         const sc = day(), y = this._yNow ? this._yNow(18 * 60) : 1024;
         sc.scrollTo({ top: Math.max(0, y - 190), behavior: 'smooth' });
         await sleep(650);
@@ -683,13 +691,13 @@ class Component extends DCLogic {
         await moveTo(cx, cy, 520); await press();
         click(sc, cx, cy);
         await sleep(650);
-        say('Name it right there. Return saves it.');
+        await say('Name it right there. Return saves it.');
         for (const ch of ['G', 'Y', 'M']) await key('Letter ' + ch);
         await sleep(350);
         await key('Return');
         await sleep(1500);
         // 2. time compression
-        say('Free time folds away. Tap a fold to open it.');
+        await say('Free time folds away. Tap a fold to open it.');
         let fold = onScreen('[data-ev]', (el) => /hours free\. Expand/.test(el.getAttribute('aria-label') || ''));
         await reveal(fold);
         fold = onScreen('[data-ev]', (el) => /hours free\. Expand/.test(el.getAttribute('aria-label') || ''));
@@ -697,14 +705,14 @@ class Component extends DCLogic {
         const pill = onScreen('[data-ev]', (el) => /Close this gap/.test(el.getAttribute('aria-label') || ''));
         await tap(pill, 1000);
         // 3. days
-        say('Swipe to the next day.');
+        await say('Swipe to the next day.');
         await swipeDay(1);
         await swipeDay(-1);
         // 4. week and month
-        say('Week and month are one tap away.');
+        await say('Week and month are one tap away.');
         await tap(q('button[aria-label="Week view"]'), 1300);
         await tap(q('button[aria-label="Month view"]'), 900);
-        say('The month opens on this week, then keeps going.');
+        await say('The month opens on this week, then keeps going.');
         const ms = q('[data-mscroll]');
         if (ms) {
           const r = ms.getBoundingClientRect();
@@ -717,17 +725,17 @@ class Component extends DCLogic {
         }
         await tap(q('button[aria-label="Day view"]'), 800);
         // 5. details and the picker
-        say('Open an event for the details.');
+        await say('Open an event for the details.');
         let ev = onScreen('[data-read]', (el) => /Lunch/.test(el.textContent));
         await reveal(ev);
         ev = onScreen('[data-read]', (el) => /Lunch/.test(el.textContent));
         await tap(ev, 900);
-        say('Change the length. The end time follows.');
+        await say('Change the length. The end time follows.');
         await tap(q('button[aria-label="Edit start and end time"]'), 700);
         await tap(q('button[aria-label^="duration"]'), 800);
         await tap(q('button[aria-label="Set 90 minutes"]'), 1300);
         // 6. back
-        say('Swipe below the screen to go back.');
+        await say('Swipe below the screen to go back.');
         for (let i = 0; i < 2; i++) {
           const bk = q('button[aria-label^="Back"]'); if (!bk) break;
           const r = bk.getBoundingClientRect(), by = r.top + r.height / 2;
@@ -739,7 +747,7 @@ class Component extends DCLogic {
           await sleep(750);
         }
         await sleep(900);
-        say('');
+        await say('');
         dot().style.opacity = '0';
         if (this._resetAll) this._resetAll();
         await sleep(900);
