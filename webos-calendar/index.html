@@ -1487,6 +1487,7 @@ class Component extends DCLogic {
       this.setState({ view: 'day', dayOff: 0, monthOff: 0, monthRow: 26, naming: null, detailId: null, edit: null, mode: 'idle', buf: '', endsOpen: false, shift: false, opt: false, slide: '', slideN: 0, nextId: 8, moveId: null, moveStart: 0, rename: false, menu: false, expandDay: null, openGaps: [], animLayout: false, events: null });
     };
     this._resetAll = resetAll;
+    const tourPending = !this._tourEver && window.__PROTO_AUTOPLAY && window.location.hash !== '#try' && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     return {
       isDay: s.view === 'day', isWeek: s.view === 'week', isMonth: s.view === 'month', isDetail: s.view === 'detail',
       weekTitle: weekTitle, weekPanes: weekPanes, weekDown: weekDown,
@@ -1501,8 +1502,8 @@ class Component extends DCLogic {
       swWeekStyle: swBtn(s.view === 'week') + ';border-left:2px solid #2b2b2b;border-right:2px solid #2b2b2b',
       resetAll: resetAll,
       touring: !!s.touring, notTouring: !s.touring,
-      tourText: s.tourText || '',
-      tourHint: s.touring ? 'Self-running demo. Tap anywhere to try it yourself.' : (!this._tourEver && window.__PROTO_AUTOPLAY && window.location.hash !== '#try' && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) ? '' : 'You’re driving. Press play to watch the tour.',
+      tourText: s.touring ? (s.tourText || '') : tourPending ? '' : 'You’re driving.',
+      tourHint: s.touring ? 'Self-running demo. Tap anywhere to try it yourself.' : tourPending ? '' : 'Press play to watch the tour.',
       tourBtnLabel: s.touring ? 'Stop the tour' : 'Play the self-running tour',
       isFs: !!s.fs, notFs: !s.fs,
       fsLabel: s.fs ? 'Leave full screen' : 'Full screen',
