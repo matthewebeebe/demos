@@ -637,6 +637,7 @@ class Component extends DCLogic {
     this._tour = (this._tour || 0) + 1;
     const id = this._tour;
     this._touring = true;
+    this._tourEver = true;
     this._dragged = false;
     if (this._resetAll) this._resetAll();
     this.setState({ touring: true, tourText: '' });
@@ -1501,7 +1502,7 @@ class Component extends DCLogic {
       resetAll: resetAll,
       touring: !!s.touring, notTouring: !s.touring,
       tourText: s.tourText || '',
-      tourHint: s.touring ? 'Self-running demo. Tap anywhere to try it yourself.' : 'You’re driving. Press play to watch the tour.',
+      tourHint: s.touring ? 'Self-running demo. Tap anywhere to try it yourself.' : (!this._tourEver && window.__PROTO_AUTOPLAY && window.location.hash !== '#try' && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) ? '' : 'You’re driving. Press play to watch the tour.',
       tourBtnLabel: s.touring ? 'Stop the tour' : 'Play the self-running tour',
       isFs: !!s.fs, notFs: !s.fs,
       fsLabel: s.fs ? 'Leave full screen' : 'Full screen',
