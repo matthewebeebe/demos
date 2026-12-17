@@ -331,6 +331,14 @@ button{font-family:inherit;cursor:pointer}
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 7h10v10H7z"></path></svg>
     </sc-if>
   </button>
+  <button class="rst" data-fsbtn="1" onClick="{{toggleFs}}" aria-label="{{fsLabel}}" title="{{fsLabel}}" style="position:absolute;left:572px;top:586px;width:40px;height:40px;box-sizing:border-box;border-radius:20px;border:1px solid #6a6a6a;background:#2a2a2a;color:#e6e6e6;padding:0;display:flex;align-items:center;justify-content:center">
+    <sc-if value="{{notFs}}" hint-placeholder-val="{{ true }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H5v4M15 5h4v4M9 19H5v-4M15 19h4v-4"></path></svg>
+    </sc-if>
+    <sc-if value="{{isFs}}" hint-placeholder-val="{{ false }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h4V5M19 9h-4V5M5 15h4v4M19 15h-4v4"></path></svg>
+    </sc-if>
+  </button>
   <div class="cap">
     <div role="status" style="min-height:22px;font-size:16px;font-weight:600;line-height:22px;color:#f2f2f2">{{tourText}}</div>
     <div style="font-size:12px;line-height:16px;color:#bdbdbd">{{tourHint}}</div>
@@ -521,7 +529,8 @@ class Component extends DCLogic {
       if (!ph || !box) return;
       // wide enough: captions sit beside the phone, above the two buttons; otherwise they go below it
       const w = window.innerWidth, h = window.innerHeight, PAD = 150;
-      const kS = Math.min(1, h / 1011, w / (657 + 2 * PAD)), kB = Math.min(1, h / 1071, w / 657);
+      const cap = document.fullscreenElement ? 1.6 : 1;
+      const kS = Math.min(cap, h / 1011, w / (657 + 2 * PAD)), kB = Math.min(cap, h / 1071, w / 657);
       const side = kS >= kB * 0.85, k = side ? kS : kB;
       if (side) box.setAttribute('data-side', '1'); else box.removeAttribute('data-side');
       ph.style.transform = 'scale(' + k + ')';
@@ -531,11 +540,13 @@ class Component extends DCLogic {
       box.style.height = ((side ? 1011 : 1071) * k) + 'px';
     };
     window.addEventListener('resize', this._fit);
+    this._onFs = () => { this.setState({ fs: !!document.fullscreenElement }); this._fit(); };
+    document.addEventListener('fullscreenchange', this._onFs);
     this._fit();
     // a real tap or click takes over from the self-running tour
     this._onUser = (e) => {
       if (!e.isTrusted || !this._touring) return;
-      if (e.target && e.target.closest && e.target.closest('[data-tourbtn]')) return;
+      if (e.target && e.target.closest && e.target.closest('[data-tourbtn],[data-fsbtn]')) return;
       e.stopPropagation();
       this._swallow = true;
       this._stopTour(true);
@@ -551,6 +562,7 @@ class Component extends DCLogic {
   componentWillUnmount() {
     if (this._onWheel) window.removeEventListener('wheel', this._onWheel, { capture: true });
     if (this._fit) window.removeEventListener('resize', this._fit);
+    if (this._onFs) document.removeEventListener('fullscreenchange', this._onFs);
     if (this._onUser) window.removeEventListener('pointerdown', this._onUser, true);
     if (this._onClickCap) window.removeEventListener('click', this._onClickCap, true);
     this._touring = false;
@@ -1484,6 +1496,14 @@ class Component extends DCLogic {
       tourText: s.tourText || '',
       tourHint: s.touring ? 'Self-running demo. Tap anywhere to try it yourself.' : 'You’re driving. Press play to watch the tour.',
       tourBtnLabel: s.touring ? 'Stop the tour' : 'Play the self-running tour',
+      isFs: !!s.fs, notFs: !s.fs,
+      fsLabel: s.fs ? 'Leave full screen' : 'Full screen',
+      toggleFs: () => {
+        if (document.fullscreenElement) { document.exitFullscreen(); return; }
+        const el = document.documentElement;
+        const open = () => { try { window.open(window.location.href.split('#')[0], '_blank', 'noopener'); } catch (e) {} };
+        if (document.fullscreenEnabled && el.requestFullscreen) { const r = el.requestFullscreen(); if (r && r.catch) r.catch(open); } else open();
+      },
       toggleTour: () => { if (this._touring) this._stopTour(true); else this._startTour(); },
       showSwitcher: s.view !== 'detail',
       clock: (() => { const n = new Date(); return ((n.getHours() % 12) || 12) + ':' + pad(n.getMinutes()); })(),
