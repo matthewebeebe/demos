@@ -55,6 +55,9 @@ button{font-family:inherit;cursor:pointer}
 .inkdark .rst:focus-visible{outline-color:#22211e}
 .rst:hover{border-color:#bdbdbd !important;color:#ffffff !important}
 .rst:focus-visible{outline:2px solid #ffffff;outline-offset:2px}
+/* the hint under the caption shows only while the pointer is over the demo (or it has focus, or is full screen) */
+.caph{opacity:0;transition:opacity .25s}
+html:hover .caph,html:focus-within .caph,:fullscreen .caph{opacity:1}
 .evname::placeholder{color:#555555}
 .evtitle::placeholder{color:#6b6b6b}
 .evtitle:focus-visible{outline:2px solid #1c1c1c;outline-offset:-2px}

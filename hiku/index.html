@@ -50,6 +50,9 @@ html.inkdark .cap .t{color:#22211e}html.inkdark .cap .h{color:#55524c}
 html.inkdark .ico{background:transparent;border-color:#8f8b83;color:#2e2c28}
 html.inkdark .ico:hover{border-color:#22211e;color:#000}
 html.inkdark .ico:focus-visible{outline-color:#22211e}
+/* the hint under the caption shows only while the pointer is over the demo (or it has focus, or is full screen) */
+.cap .h{opacity:0;transition:opacity .25s}
+html:hover .cap .h,html:focus-within .cap .h,:fullscreen .cap .h{opacity:1}
 #tdot{position:fixed;left:0;top:0;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.6);border:2px solid #1c1c1c;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 8px rgba(0,0,0,.4);pointer-events:none;opacity:0;z-index:99;transform:translate(200px,300px)}
 #tdot.p{background:rgba(28,28,28,.55);box-shadow:0 0 0 7px rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.4)}
 .ico{width:40px;height:40px;display:grid;place-items:center;color:#d4d4d4;background:#161618;border:1px solid #2e2f31;border-radius:50%;transition:border-color .15s}
