@@ -647,7 +647,8 @@ const A={
  bksp(){S.buf=S.buf.slice(0,-1);S.shift=S.buf==='';render()},
  shift(){S.shift=!S.shift;render()},
  sug(d){const s=S.sugs[+d.i];if(s){addItem(s.n);render()}},
- ret(){if(!S.buf.trim()){A.closeAdd();return}S.sugs=sugList();const s=S.sugs[0];addItem(s?s.n:S.buf);render()},
+ /* Return commits exactly what's typed (a typed catalog name still picks up its aisle and price) */
+ ret(){if(!S.buf.trim()){A.closeAdd();return}addItem(S.buf);render()},
  scan(){const pool=CATALOG.map(c=>c[0]).filter(n=>!active(S.cur).some(i=>i.n===n));addItem(pool[Math.floor(Math.random()*pool.length)]||'Apples');render()},
  /* Pick from regulars: a checklist; Done adds everything checked, Cancel adds nothing */
  regulars(){S.mode='type';S.buf='';S.reg={sel:new Set(),anim:'in'};render()},
