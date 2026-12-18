@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hiku — add items exploration</title>
+<meta name="description" content="A slideshow of four design explorations for adding items in the hiku shopping list app, each with its pros and cons, ending with the chosen design.">
+<style>
+:root{--bg:#2e2c28;--ink:#f2f2f2;--mute:#c8c8c8;--line:#6a6a6a;--btn:#2a2a2a}
+html.inkdark{--ink:#22211e;--mute:#55524c;--line:#8f8b83;--btn:transparent}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+.track{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:none;width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:0 2px}
+.slide button{all:unset;cursor:zoom-in;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.slide img{display:block;width:100%;height:100%;object-fit:contain;}
+:fullscreen .slide button{cursor:zoom-out}
+.bar{flex:none;display:flex;align-items:center;gap:16px;padding:12px 2px 2px;min-height:58px}
+.cap{flex:1;min-width:0;font-size:15px;line-height:20px;color:var(--ink)}
+.cap b{font-weight:600}
+.cap span{color:var(--mute)}
+.n{flex:none;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ctl{flex:none;display:flex;gap:8px}
+.ctl button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--btn);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.ctl button:hover{border-color:var(--ink)}
+.ctl button:disabled{opacity:.35;cursor:default;border-color:var(--line)}
+.ctl button:focus-visible,.slide button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ctl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:fullscreen body,:fullscreen{background:#111}
+:fullscreen .bar{padding:12px 20px 16px}
+:fullscreen{--ink:#f2f2f2;--mute:#c8c8c8;--line:#6a6a6a;--btn:#2a2a2a}
+@media (max-width:520px){.bar{flex-wrap:wrap;gap:10px 16px}.cap{flex-basis:100%;font-size:14px;line-height:19px}.n{display:block;margin-right:auto}}
+@media (prefers-reduced-motion:reduce){.track{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="track" id="track" tabindex="0" aria-label="Add items exploration slides" aria-roledescription="carousel"></div>
+<div class="bar">
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <span class="n" id="n"></span>
+  <div class="ctl">
+    <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="fs" aria-label="View full screen"><svg viewBox="0 0 24 24"><path d="M9 5H5v4M15 5h4v4M9 19H5v-4M15 19h4v-4"/></svg></button>
+  </div>
+</div>
+<script>
+{
+/* edit captions here: [label, description] */
+const slides=[
+ ['Option 1: a native add dialog.','Familiar and simple, but slow for several items, with no clear place for scanning or regulars.'],
+ ['Option 2: a type, scan or pick menu.','More ways to add, but it puts scanning on the wrong side of 80/20—most of the time people type.'],
+ ['Option 3: an add field at the top of the list.','Prioritizes typing, but crowds tap targets and hides new items off screen.'],
+ ['Chosen: a dedicated Add Items screen.','Typing up front with suggestions, and scanning and regulars one tap away.']
+];
+const q=location.search;
+const bg=(/[?&]bg=([0-9a-fA-F]{6}|none|transparent)(?:&|$)/.exec(q)||[])[1];
+if(bg)document.documentElement.style.setProperty('--bg',/^[0-9a-f]{6}$/i.test(bg)?'#'+bg:'transparent');
+if(/[?&]ink=dark(?:&|$)/.test(q))document.documentElement.classList.add('inkdark');
+const $=id=>document.getElementById(id),track=$('track');
+track.innerHTML=slides.map((s,i)=>`<div class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${slides.length}"><button aria-label="View full screen"><img src="slide-${i+1}.jpg" alt="${s[0]} ${s[1]}" width="1920" height="1080"></button></div>`).join('');
+let cur=0;
+const show=()=>{
+ const s=slides[cur];
+ $('cap').innerHTML='';const b=document.createElement('b');b.textContent=s[0]+' ';const sp=document.createElement('span');sp.textContent=s[1];$('cap').append(b,sp);
+ $('n').textContent=(cur+1)+' / '+slides.length;
+ $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+};
+/* buttons and keys move to a target slide at once, so quick repeated presses add up */
+let target=null,tt=0;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));target=cur=i;show();clearTimeout(tt);tt=setTimeout(()=>target=null,800);track.scrollTo({left:i*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(target!==null){if(i===target)target=null;return}if(i!==cur){cur=i;show()}},{passive:true});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}});
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('fs').onclick=fs;track.addEventListener('click',e=>{if(e.target.closest('.slide button'))fs()});
+document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;$('fs').setAttribute('aria-label',f?'Exit full screen':'View full screen');requestAnimationFrame(()=>track.scrollLeft=cur*track.clientWidth)});
+addEventListener('resize',()=>{track.scrollLeft=cur*track.clientWidth});
+show();
+}
+</script>
+</body>
+</html>
