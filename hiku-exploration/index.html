@@ -17,11 +17,17 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .slide button{all:unset;cursor:zoom-in;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .slide img{display:block;width:100%;height:100%;object-fit:contain;}
 :fullscreen .slide button{cursor:zoom-out}
-.bar{flex:none;display:flex;align-items:center;gap:16px;padding:12px 2px 2px;min-height:58px}
-.cap{flex:1;min-width:0;font-size:15px;line-height:20px;color:var(--ink)}
+.bar{flex:none;padding:12px 2px 2px}
+.row{display:flex;align-items:center;gap:16px;margin-top:12px}
+.thumbs{flex:1;min-width:0;display:flex;gap:8px}
+.thumbs button{flex:0 1 112px;min-width:0;aspect-ratio:16/9;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;background:none;opacity:.55;outline:2px solid transparent;outline-offset:2px;transition:opacity .15s,outline-color .15s}
+.thumbs button:hover{opacity:.85}
+.thumbs button[aria-current=true]{opacity:1;outline-color:var(--ink)}
+.thumbs button:focus-visible{opacity:1;outline-color:var(--ink)}
+.thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+.cap{min-height:20px;font-size:15px;line-height:20px;color:var(--ink)}
 .cap b{font-weight:600}
 .cap span{color:var(--mute)}
-.n{flex:none;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .ctl{flex:none;display:flex;gap:8px}
 .ctl button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--btn);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .ctl button:hover{border-color:var(--ink)}
@@ -30,8 +36,9 @@ body{display:flex;flex-direction:column;overflow:hidden}
 .ctl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :fullscreen body,:fullscreen{background:#111}
 :fullscreen .bar{padding:12px 20px 16px}
+:fullscreen .thumbs button{flex-basis:140px}
 :fullscreen{--ink:#f2f2f2;--mute:#c8c8c8;--line:#6a6a6a;--btn:#2a2a2a}
-@media (max-width:520px){.bar{flex-wrap:wrap;gap:10px 16px}.cap{flex-basis:100%;font-size:14px;line-height:19px}.n{display:block;margin-right:auto}}
+@media (max-width:520px){.cap{font-size:14px;line-height:19px}.row{gap:10px}.thumbs{gap:6px}.ctl #prev,.ctl #next{display:none}}
 @media (prefers-reduced-motion:reduce){.track{scroll-behavior:auto}}
 </style>
 </head>
@@ -39,11 +46,13 @@ body{display:flex;flex-direction:column;overflow:hidden}
 <div class="track" id="track" tabindex="0" aria-label="Add items exploration slides" aria-roledescription="carousel"></div>
 <div class="bar">
   <p class="cap" id="cap" aria-live="polite"></p>
-  <span class="n" id="n"></span>
+  <div class="row">
+  <div class="thumbs" id="thumbs" aria-label="Slides"></div>
   <div class="ctl">
     <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     <button id="fs" aria-label="View full screen"><svg viewBox="0 0 24 24"><path d="M9 5H5v4M15 5h4v4M9 19H5v-4M15 19h4v-4"/></svg></button>
+  </div>
   </div>
 </div>
 <script>
@@ -61,11 +70,13 @@ if(bg)document.documentElement.style.setProperty('--bg',/^[0-9a-f]{6}$/i.test(bg
 if(/[?&]ink=dark(?:&|$)/.test(q))document.documentElement.classList.add('inkdark');
 const $=id=>document.getElementById(id),track=$('track');
 track.innerHTML=slides.map((s,i)=>`<div class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${slides.length}"><button aria-label="View full screen"><img src="slide-${i+1}.jpg" alt="${s[0]} ${s[1]}" width="1920" height="1080"></button></div>`).join('');
+$('thumbs').innerHTML=slides.map((s,i)=>`<button data-i="${i}" aria-label="Slide ${i+1}: ${s[0].replace(/"/g,'&quot;')}"><img src="thumb-${i+1}.jpg" alt=""></button>`).join('');
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 let cur=0;
 const show=()=>{
  const s=slides[cur];
  $('cap').innerHTML='';const b=document.createElement('b');b.textContent=s[0]+' ';const sp=document.createElement('span');sp.textContent=s[1];$('cap').append(b,sp);
- $('n').textContent=(cur+1)+' / '+slides.length;
+ [...$('thumbs').children].forEach((b,i)=>b.setAttribute('aria-current',i===cur?'true':'false'));
  $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
 };
 /* buttons and keys move to a target slide at once, so quick repeated presses add up */
