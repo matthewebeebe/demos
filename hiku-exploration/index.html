@@ -13,7 +13,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,
 body{display:flex;flex-direction:column;overflow:hidden}
 .track{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
 .track::-webkit-scrollbar{display:none}
-.slide{flex:none;width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:0 2px}
+.slide{flex:none;width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
 .slide button{all:unset;cursor:zoom-in;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .slide img{display:block;width:100%;height:100%;object-fit:contain;}
 :fullscreen .slide button{cursor:zoom-out}
@@ -90,6 +90,20 @@ $('fs').onclick=fs;track.addEventListener('click',e=>{if(e.target.closest('.slid
 document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;$('fs').setAttribute('aria-label',f?'Exit full screen':'View full screen');requestAnimationFrame(()=>track.scrollLeft=cur*track.clientWidth)});
 addEventListener('resize',()=>{track.scrollLeft=cur*track.clientWidth});
 show();
+/* tell the host page how tall to be, so the slide fills the full width:
+   the slide's 16:9 height plus the caption (sized for the longest one) and thumbnails */
+const bar=document.querySelector('.bar'),cap=$('cap');
+let lastH=0;
+const size=()=>{
+ if(document.fullscreenElement)return;
+ const keep=cap.innerHTML;let m=0;
+ cap.style.minHeight='0';
+ for(const s of slides){cap.innerHTML='<b></b><span></span>';cap.firstChild.textContent=s[0]+' ';cap.lastChild.textContent=s[1];m=Math.max(m,cap.offsetHeight)}
+ cap.innerHTML=keep;cap.style.minHeight=m+'px';
+ const h=Math.ceil(innerWidth*9/16+bar.offsetHeight);
+ if(Math.abs(h-lastH)>1&&parent!==window){lastH=h;parent.postMessage({type:'hx-height',h:h},'*')}
+};
+addEventListener('resize',size);addEventListener('load',size);document.fonts&&document.fonts.ready.then(size);size();
 }
 </script>
 </body>
