@@ -130,6 +130,17 @@ html.inkdark .ico:focus-visible{outline-color:#22211e}
 .two button.on{outline:2px solid var(--blue)}
 .srow{width:100%;text-align:left;min-height:46px;padding:0 14px;font-size:18px;border-bottom:1px solid #dcdcdc;background:#ececec;color:#444;display:flex;align-items:center;justify-content:space-between}
 .srow:hover{background:#e2e2e2}
+.regsheet{position:absolute;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column}
+.regsheet.in{animation:cin .32s cubic-bezier(.2,.8,.2,1)}
+.regsheet.out{animation:cout .28s cubic-bezier(.5,0,.8,.4) forwards}
+.bar .tb{width:auto;min-width:64px;padding:0 10px;font:400 17px Ubuntu,sans-serif}
+.bar .tb.r{text-align:right;font-weight:500}
+.bar .tb:disabled{opacity:.5;cursor:default}
+.rgrow{width:100%;text-align:left;min-height:48px;padding:0 14px;font-size:18px;border-bottom:1px solid #e6e6e6;background:#fff;color:#444;display:flex;align-items:center;justify-content:flex-start;gap:14px}
+.rgrow .cb{flex:none;width:22px;height:22px;border:1.5px solid #b5b5b5;border-radius:4px;display:grid;place-items:center;background:#fff}
+.rgrow .cb svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.rgrow.on .cb{background:var(--green);border-color:var(--green)}
+.rgrow.on .cb svg{opacity:1}
 .arow{min-height:46px;padding:0 14px;font-size:18px;border-bottom:1px solid #e6e6e6;background:#fff;color:#444;display:flex;align-items:center}
 .srow em{font-style:normal;color:#1d6fd6;font-size:13px}
 .kb{flex:none;height:216px;background:#d1d3d9;padding:8px 3px 4px;display:flex;flex-direction:column;gap:10px;user-select:none}
@@ -529,13 +540,20 @@ function sugList(){
  if(!m.some(x=>x.n.toLowerCase()===q)&&!have.has(q))m.push({n:S.buf.trim(),custom:1});
  return m;
 }
+function vReg(){
+ const r=S.reg,a=r.anim;r.anim='';
+ const have=new Set(active(S.cur).map(i=>i.n.toLowerCase()));
+ const rows=REGULARS.filter(n=>!have.has(n.toLowerCase())).map(n=>`<button class="rgrow ${r.sel.has(n)?'on':''}" data-act="regToggle" data-n="${esc(n)}" role="checkbox" aria-checked="${r.sel.has(n)}"><span class="cb">${I.check}</span><span>${esc(n)}</span></button>`).join('');
+ return`<div class="regsheet ${a}">${statusbar()}<div class="bar"><button class="tb" data-act="regCancel">Cancel</button><h1>Regulars</h1><button class="tb r" data-act="regDone" ${r.sel.size?'':'disabled'}>Done</button></div>
+ <div class="scroll" id="scr2">${rows||'<div class="empty"><div>Your regulars are all on the list.</div></div>'}</div></div>`;
+}
 function vAdd(){
  S.sugs=sugList();
  let list='';
  if(S.sugs.length)list=S.sugs.map((s,i)=>`<button class="srow" data-act="sug" data-i="${i}"><span>${esc(s.n)}</span></button>`).join('');
  else list=S.added.map(id=>{const it=S.items.find(x=>x.id===id);return`<div class="arow"><span>${esc(it.n)}</span></div>`}).join('');
  const typed=S.buf?esc(S.buf):'';
- return`<div style="display:flex;flex-direction:column;height:100%">${statusbar()}${bar(['closeAdd','Close',I.down],'Add items',null)}
+ return`<div style="position:relative;display:flex;flex-direction:column;height:100%">${S.reg?vReg():''}${statusbar()}${bar(['closeAdd','Close',I.down],'Add items',null)}
  <div class="typebox">${S.buf?`<span>${typed}</span>`:''}<span class="caret"></span>${S.buf?'':'<span class="ph">Type to enter…</span>'}</div>
  <div class="two"><button data-act="scan">Scan to<br>enter</button><button data-act="regulars" class="${S.mode==='regulars'?'on':''}">Pick from<br>regulars</button></div>
  <div class="scroll" style="background:${S.sugs.length?'#ececec':'#fff'}" id="sc">${list}</div>
@@ -624,14 +642,24 @@ const A={
  menu(){S.menu=true;S.pre=true;render();raf2(()=>{S.pre=false;const m=$('main');if(m)m.classList.add('shift')})},
  closeMenu(){closeMenuAnim()},
  plus(){S.screen='add';S.anim='in';S.buf='';S.added=[];S.mode='type';S.shift=true;render()},
- closeAdd(){if(S.anim==='out')return;S.anim='out';render();setTimeout(()=>{S.anim='';S.screen='list';S.buf='';S.added=[];render()},430)},
+ closeAdd(){if(S.anim==='out')return;S.reg=null;S.anim='out';render();setTimeout(()=>{S.anim='';S.screen='list';S.buf='';S.added=[];render()},430)},
  key(d){typeChar(d.k);if(d.k===' ')S.shift=false;render()},
  bksp(){S.buf=S.buf.slice(0,-1);S.shift=S.buf==='';render()},
  shift(){S.shift=!S.shift;render()},
  sug(d){const s=S.sugs[+d.i];if(s){addItem(s.n);render()}},
  ret(){if(!S.buf.trim()){A.closeAdd();return}S.sugs=sugList();const s=S.sugs[0];addItem(s?s.n:S.buf);render()},
  scan(){const pool=CATALOG.map(c=>c[0]).filter(n=>!active(S.cur).some(i=>i.n===n));addItem(pool[Math.floor(Math.random()*pool.length)]||'Apples');render()},
- regulars(){S.mode=S.mode==='regulars'?'type':'regulars';S.buf='';render()},
+ /* Pick from regulars: a checklist; Done adds everything checked, Cancel adds nothing */
+ regulars(){S.mode='type';S.buf='';S.reg={sel:new Set(),anim:'in'};render()},
+ regToggle(d){const r=S.reg;if(!r)return;r.sel.has(d.n)?r.sel.delete(d.n):r.sel.add(d.n);render()},
+ regCancel(){A.regClose(false)},
+ regDone(){if(S.reg&&S.reg.sel.size)A.regClose(true)},
+ regClose(add){
+  const r=S.reg;if(!r||r.closing)return;r.closing=true;
+  if(add)REGULARS.filter(n=>r.sel.has(n)).reverse().forEach(n=>addItem(n));
+  const el=scr.querySelector('.regsheet');if(el){el.classList.remove('in');el.classList.add('out')}
+  setTimeout(()=>{S.reg=null;render()},280);
+ },
  done(d){const el=$('r'+d.id);if(el)el.classList.add('gone');setTimeout(()=>{const it=S.items.find(i=>i.id===+d.id);if(it)it.done=true;render()},180)},
  clear(){S.items.forEach(i=>{if(i.done&&i.l.includes(S.cur))i.cleared=true});render()},
  hideBanner(){S.banner=false;render()},
@@ -680,6 +708,7 @@ scr.addEventListener('click',e=>{
 scr.addEventListener('mousedown',e=>{if(e.target.closest('.k'))e.preventDefault()});
 document.addEventListener('keydown',e=>{
  if(S.screen!=='add'||S.anim==='out'||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(S.reg){if(e.key==='Escape')A.regCancel();else if(e.key==='Enter'){e.preventDefault();A.regDone()}return}
  if(e.key==='Backspace'){e.preventDefault();A.bksp()}
  else if(e.key==='Enter'){e.preventDefault();A.ret()}
  else if(e.key==='Escape')A.closeAdd();
@@ -807,11 +836,12 @@ function startTour(){
   for(const c of 'BAN')await key(c);
   await sleep(450);
   await tap(()=>byText('.srow','Bananas'),650);
-  await say('Or pick from your regulars.');
-  await tap(()=>q('[data-act="regulars"]'),750);
-  await tap(()=>byText('.srow','Milk'),550);
-  await tap(()=>q('[data-act="regulars"]'),550);
-  await tap(()=>byText('.srow','Avocados'),750);
+  await say('Or check off your regulars, then tap Done.');
+  await tap(()=>q('[data-act="regulars"]'),800);
+  await tap(()=>byText('.rgrow','Milk'),450);
+  await tap(()=>byText('.rgrow','Avocados'),450);
+  await tap(()=>byText('.rgrow','Sourdough bread'),650);
+  await tap(()=>q('[data-act="regDone"]'),900);
   await tap(()=>q('.k.dn'),300);await idle();await sleep(300);
   await say('The list sorts itself by aisle.');
   await sleep(1300);
