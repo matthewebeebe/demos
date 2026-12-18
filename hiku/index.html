@@ -30,21 +30,26 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .phone::before{content:"";position:absolute;left:50%;top:30px;width:56px;height:6px;margin-left:-28px;border-radius:3px;background:#2a2b2d}
 .phone::after{content:"";position:absolute;left:50%;bottom:16px;width:52px;height:52px;margin-left:-26px;border-radius:50%;border:2px solid #3a3b3d}
 .screen{position:relative;width:375px;height:667px;overflow:hidden;background:#fff;font-family:Ubuntu,system-ui,sans-serif;color:#222}
-.side{position:absolute;left:calc(100% + 28px);top:50%;width:260px;font-family:Inter,system-ui,sans-serif}
+.side{position:absolute;left:calc(100% + 32px);top:50%;width:270px;font-family:Inter,system-ui,sans-serif}
 .btns{position:absolute;left:0;top:-72px;display:flex;flex-direction:column;gap:12px}
-.cap{position:absolute;left:0;bottom:92px;width:260px}
-.cap .t{font-size:18px;line-height:24px;font-weight:600;color:#f2f2f2;min-height:24px}
-.cap .h{font-size:13px;line-height:18px;color:#c8c8c8;margin-top:8px;min-height:18px}
+.cap{position:absolute;left:0;bottom:92px;width:270px}
+.cap .t{font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.01em;color:#f2f2f2;min-height:30px;text-wrap:balance}
+.cap .h{font-size:15px;line-height:21px;color:#c8c8c8;margin-top:10px;min-height:21px}
 .fit.below{margin-bottom:132px}
 .fit.below .side{left:0;top:calc(100% + 12px);width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
 .fit.below .cap{position:static;width:auto}
-.fit.below .cap .t{font-size:16px;line-height:22px;min-height:22px}
-.fit.below .cap .h{margin-top:2px}
+.fit.below .cap .t{font-size:19px;line-height:25px;min-height:25px}
+.fit.below .cap .h{margin-top:3px;font-size:14px;line-height:19px}
 .fit.below .btns{position:static;flex-direction:row;margin-top:10px}
 body.lite .ico{background:#2a2a2a;border-color:#6a6a6a;color:#e6e6e6}
 body.lite .ico:hover{border-color:#bdbdbd;color:#fff}
 body.lite .phone{border-color:#5c5d60}
 body.lite .phone::after{border-color:#5c5d60}
+/* ?ink=dark: caption and buttons for a light page behind the demo */
+html.inkdark .cap .t{color:#22211e}html.inkdark .cap .h{color:#55524c}
+html.inkdark .ico{background:transparent;border-color:#8f8b83;color:#2e2c28}
+html.inkdark .ico:hover{border-color:#22211e;color:#000}
+html.inkdark .ico:focus-visible{outline-color:#22211e}
 #tdot{position:fixed;left:0;top:0;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.6);border:2px solid #1c1c1c;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 8px rgba(0,0,0,.4);pointer-events:none;opacity:0;z-index:99;transform:translate(200px,300px)}
 #tdot.p{background:rgba(28,28,28,.55);box-shadow:0 0 0 7px rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.4)}
 .ico{width:40px;height:40px;display:grid;place-items:center;color:#d4d4d4;background:#161618;border:1px solid #2e2f31;border-radius:50%;transition:border-color .15s}
@@ -722,16 +727,18 @@ $('reset').onclick=reset;
 function fit(){
  const phone=$('phone'),box=$('fit'),W=window.innerWidth,H=window.innerHeight,cap=document.fullscreenElement?1.6:1;
  /* wide enough: captions and buttons sit beside the phone; otherwise they go below it */
- const sS=Math.min(cap,(H-40)/840,(W-24-290)/407),sB=Math.min(cap,(H-40-132)/840,(W-24)/407);
+ const sS=Math.min(cap,(H-40)/840,(W-24-302)/407),sB=Math.min(cap,(H-40-132)/840,(W-24)/407);
  const side=sS>=sB*.85&&sS>.2,s=Math.max(.2,side?sS:sB);
  box.classList.toggle('below',!side);
- /* the phone stays centred when there is room on both sides; otherwise phone and side column centre together */
- box.style.marginRight=side&&W<407*s+24+2*290?'290px':'';
+ /* beside the phone, the phone and its caption column centre together as one group */
+ box.style.marginRight=side?'302px':'';
  SC=s;phone.style.transform=`scale(${s})`;box.style.width=407*s+'px';box.style.height=840*s+'px';
 }
 addEventListener('resize',fit);
-/* ?bg=2e2c28 on the address matches the page the demo is embedded in */
-{const bg=(/[?&]bg=([0-9a-fA-F]{6})(?:&|$)/.exec(location.search)||[])[1];if(bg){document.documentElement.style.setProperty('--bg','#'+bg);document.body.classList.add('lite')}}
+/* ?bg=2e2c28 matches the page the demo is embedded in; ?bg=none makes it see-through */
+{const bg=(/[?&]bg=([0-9a-fA-F]{6}|none|transparent)(?:&|$)/.exec(location.search)||[])[1];if(bg){document.documentElement.style.setProperty('--bg',/^[0-9a-f]{6}$/i.test(bg)?'#'+bg:'transparent');document.body.classList.add('lite')}}
+/* ?ink=dark: the caption and buttons go dark, for a light page behind the demo */
+if(/[?&]ink=dark(?:&|$)/.test(location.search))document.documentElement.classList.add('inkdark');
 /* ---------- self-running tour ---------- */
 let touring=false,tourId=0,tourEver=false,capText='',swallow=false;
 const AUTO=!!window.__PROTO_AUTOPLAY&&location.hash!=='#try'&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
