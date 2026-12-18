@@ -89,6 +89,19 @@ button{font-family:inherit;cursor:pointer}
             </span>
           </div>
         </div>
+        <sc-if value="{{hasAllDay}}" hint-placeholder-val="{{ false }}">
+          <div data-allday="1" style="{{bandStyle}}">
+            <div data-track="1" style="position:relative;height:100%;width:1080px;transform:translateX(-360px);will-change:transform">
+              <sc-for list="{{bandPanes}}" as="bp" hint-placeholder-count="3">
+                <div style="{{bp.style}}">
+                  <sc-for list="{{bp.items}}" as="it" hint-placeholder-count="1">
+                    <button data-ev="1" onClick="{{it.open}}" aria-label="{{it.aria}}" style="flex:none;height:30px;box-sizing:border-box;border:1px solid #6e6e6e;border-radius:4px;background:#dcdcd8;padding:0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:#1c1c1c;text-align:left"><span style="min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{it.name}}</span><span style="flex:none;font-size:10px;font-weight:700;letter-spacing:0.08em;color:#555555">ALL DAY</span></button>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
         <div data-day="1" onPointerDown="{{dayDown}}" onClick="{{dayClick}}" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;width:360px;overscroll-behavior:contain;position:relative;touch-action:none;user-select:none;cursor:grab">
           <div data-track="1" style="position:relative;height:1450px;width:1080px;transform:translateX(-360px);will-change:transform">
             <sc-for list="{{panes}}" as="p" hint-placeholder-count="3">
@@ -148,9 +161,10 @@ button{font-family:inherit;cursor:pointer}
               <sc-for list="{{weekPanes}}" as="wp" hint-placeholder-count="3">
                 <div style="{{wp.headStyle}}">
                   <sc-for list="{{wp.days}}" as="wd" hint-placeholder-count="7">
-                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
+                    <div style="position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
                       <span style="font-size:11px;font-weight:700;color:#555555;line-height:1">{{wd.letter}}</span>
                       <span style="{{wd.numStyle}}">{{wd.num}}</span>
+                      <span style="{{wd.adStyle}}"></span>
                     </div>
                   </sc-for>
                 </div>
@@ -230,7 +244,7 @@ button{font-family:inherit;cursor:pointer}
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex:none;margin:0 1px;color:#1c1c1c"><path d="M12 21H4C3.46957 21 2.96086 20.7893 2.58579 20.4142C2.21071 20.0391 2 19.5304 2 19V6C2 5.46957 2.21071 4.96086 2.58579 4.58579C2.96086 4.21071 3.46957 4 4 4H17C17.5304 4 18.0391 4.21071 18.4142 4.58579C18.7893 4.96086 19 5.46957 19 6V11M6 2V6M15 2V6M2 9H19" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path><path d="M22.5 17.5C22.5 19.9853 20.4853 22 18 22C15.5147 22 13.5 19.9853 13.5 17.5C13.5 15.0147 15.5147 13 18 13C20.4853 13 22.5 15.0147 22.5 17.5Z" stroke-width="1.75" stroke="currentColor"></path><path d="M18 15V17.5L19.75 18.5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"></path></svg>
               <span style="display:flex;flex-direction:column;gap:2px">
                 <span>{{read.line1}}</span>
-                <span>{{read.line2}} <span style="color:#6b6b6b">PST</span></span>
+                <span>{{read.line2}} <span style="color:#6b6b6b">{{read.tz}}</span></span>
               </span>
             </button>
           </sc-if>
@@ -241,7 +255,12 @@ button{font-family:inherit;cursor:pointer}
                   <sc-for list="{{topRows}}" as="row" hint-placeholder-count="3">
                     <div style="{{row.style}}">
                       <sc-if value="{{row.hasLabel}}" hint-placeholder-val="{{ true }}">
-                        <div style="height:16px;line-height:16px;margin-bottom:6px;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#555555">{{row.label}}</div>
+                        <div style="height:16px;line-height:16px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between">
+                          <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:#555555">{{row.label}}</span>
+                          <sc-if value="{{row.hasToggle}}" hint-placeholder-val="{{ false }}">
+                            <button onClick="{{row.toggle}}" role="switch" aria-checked="{{row.toggleOn}}" aria-label="All day" style="height:40px;margin:-12px 0;padding:0 0 0 16px;border:0;background:transparent;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.08em;color:#333333"><span style="{{row.boxStyle}}">{{row.check}}</span><span>ALL DAY</span></button>
+                          </sc-if>
+                        </div>
                       </sc-if>
                       <div style="display:flex;gap:6px">
                         <sc-for list="{{row.fields}}" as="f" hint-placeholder-count="3">
@@ -779,7 +798,7 @@ class Component extends DCLogic {
     this._flapStep = null;
     const accent = this.props.accent ?? '#1c1c1c';
     const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    const s = Object.assign({ view: 'day', dayOff: 0, monthOff: 0, naming: null, detailId: null, edit: null, mode: 'idle', buf: '', endsOpen: false, shift: false, opt: false, slide: '', slideN: 0, pulseN: 0, nextId: 8, touring: false, tourText: '', monthRow: 26, moveId: null, moveStart: 0, rename: false, menu: false, expandDay: null, openGaps: [], animLayout: false }, this.state || {});
+    const s = Object.assign({ view: 'day', dayOff: 0, monthOff: 0, naming: null, detailId: null, edit: null, mode: 'idle', buf: '', endsOpen: false, shift: false, opt: false, slide: '', slideN: 0, pulseN: 0, nextId: 9, touring: false, tourText: '', monthRow: 26, moveId: null, moveStart: 0, rename: false, menu: false, expandDay: null, openGaps: [], animLayout: false }, this.state || {});
     if (!this._today) this._today = new Date();
     const T = new Date(this._today.getFullYear(), this._today.getMonth(), this._today.getDate());
     const HOUR = 56, PADT = 16, ACC = 40;
@@ -792,6 +811,9 @@ class Component extends DCLogic {
     const sameDate = (v, d) => v.y === d.getFullYear() && v.m === d.getMonth() + 1 && v.d === d.getDate();
     const minOfDay = (v) => ((v.h % 12) + (v.ap === 'PM' ? 12 : 0)) * 60 + v.mi;
     const dayDiff = (v) => Math.round((new Date(v.y, v.m - 1, v.d) - T) / 86400000);
+    const dateOnly = (v) => new Date(v.y, v.m - 1, v.d);
+    // an all-day event covers every date from its start date to its end date
+    const covers = (e, c) => e.allDay ? (c >= dateOnly(e.start) && c <= dateOnly(e.end)) : sameDate(e.start, c);
     const events = s.events || [{
       id: 1, name: 'HI Team Meeting', start: vAt(dayDate(1), 720), end: vAt(dayDate(1), 780),
       loc: 'Cranium', repeat: 'Repeat Daily', alert: '30 Min Before', from: 'Angie Sparks', people: '12 meeting participants',
@@ -808,8 +830,11 @@ class Component extends DCLogic {
       id: 6, name: 'Project sync', start: vAt(dayDate(0), 960), end: vAt(dayDate(0), 1020)
     }, {
       id: 7, name: 'Coffee', start: vAt(dayDate(2), 600), end: vAt(dayDate(2), 630)
+    }, {
+      id: 8, name: 'Trash & recycling', allDay: true, start: vAt(dayDate(1), 540), end: vAt(dayDate(1), 600)
     }];
     const ev = events.find((e) => e.id === s.detailId);
+    const allDay = !!(ev && ev.allDay);
     const vals = ev ? { start: ev.start, end: ev.end } : { start: vAt(T, 540), end: vAt(T, 600) };
     const setVals = (st, en) => ({ events: events.map((e) => e.id === s.detailId ? Object.assign({}, e, { start: st, end: en }) : e) });
     const DATE = ['m', 'd', 'y'];
@@ -927,8 +952,9 @@ class Component extends DCLogic {
     if (editing) {
       const er = rowOf(s.edit.row);
       const ei = itemsFor(keyOf(s.edit), valueOf(er));
-      const top = er.cy - H / 2 - ei.cur * H - 8;
-      const bottom = er.cy - H / 2 + (ei.list.length - ei.cur) * H + 8;
+      const cy = allDay && er.id === 'end-date' ? 290 : er.cy;
+      const top = cy - H / 2 - ei.cur * H - 8;
+      const bottom = cy - H / 2 + (ei.list.length - ei.cur) * H + 8;
       if (top < 0) shift = -top;
       else if (bottom > SCREEN_H) shift = SCREEN_H - bottom;
     }
@@ -969,13 +995,28 @@ class Component extends DCLogic {
       return {
         label: r.label,
         hasLabel: !!r.label,
+        hasToggle: r.id === 'start-date',
+        toggleOn: allDay ? 'true' : 'false',
+        check: allDay ? '✓' : '',
+        boxStyle: 'width:16px;height:16px;box-sizing:border-box;border:1.5px solid #1c1c1c;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;color:#ffffff;background:' + (allDay ? '#1c1c1c' : '#ffffff'),
+        toggle: () => {
+          const c = commit(), base = c.events || events;
+          // an event that ends at midnight doesn't spill into the next day
+          const flip = (e) => {
+            const on = !e.allDay;
+            const en = on && minOfDay(e.end) === 0 && toDate(e.end) > toDate(e.start) ? addMin(e.end, -1) : e.end;
+            return Object.assign({}, e, { allDay: on, end: en });
+          };
+          this.setState(merge(c, { events: base.map((e) => e.id === s.detailId ? flip(e) : e), edit: { row: 'start-date', idx: 0 }, mode: 'sel', buf: '', endsOpen: false }));
+        },
         fields: fields,
         style: 'display:flex;flex-direction:column;margin-top:' + r.mt + 'px'
       };
     };
 
-    const topRows = ROWS.slice(0, 3).map(buildRow);
-    const endRows = s.endsOpen ? ROWS.slice(3).map(buildRow) : [];
+    // all-day events pick dates only: no times, no duration
+    const topRows = (allDay ? [ROWS[0]] : ROWS.slice(0, 3)).map(buildRow);
+    const endRows = s.endsOpen ? (allDay ? [ROWS[3]] : ROWS.slice(3)).map(buildRow) : [];
 
     const exit = { edit: null, mode: 'idle', buf: '', endsOpen: false };
     const press = (dg) => () => {
@@ -1016,7 +1057,14 @@ class Component extends DCLogic {
     const commitNameState = () => s.naming ? { events: dropUnnamed(events, s.naming), naming: null, rename: false, shift: false, opt: false, expandDay: null, animLayout: true } : {};
     const setName = (id, val) => this.setState({ events: events.map((e) => e.id === id ? Object.assign({}, e, { name: val }) : e), shift: false, opt: false });
     const commitDay = (dir) => { this._resetTrack = true; this._animating = false; this.setState(merge(commitName(), { dayOff: s.dayOff + dir, slide: '', expandDay: null, openGaps: [], animLayout: false })); };
-    const trackEl = () => typeof document === 'undefined' ? null : document.querySelector('[data-track]');
+    const trackEl = () => {
+      if (typeof document === 'undefined') return null;
+      const all = Array.from(document.querySelectorAll('[data-track]'));
+      if (!all.length) return null;
+      const style = {};
+      ['transition', 'transform'].forEach((k) => Object.defineProperty(style, k, { set: (v) => all.forEach((el) => { el.style[k] = v; }) }));
+      return { style: style };
+    };
     // p: -1 = fully on the next day, +1 = fully on the previous day, 0 = this day
     const setBadges = (p, tr) => {
       if (typeof document === 'undefined') return;
@@ -1194,7 +1242,7 @@ class Component extends DCLogic {
     const anim = s.animLayout ? 'transition:top 0.25s ease,height 0.25s ease,opacity 0.2s ease;' : '';
     // Time compression: free stretches of two hours or more between events fold into an accordion.
     function layoutFor(DD, expanded) {
-      const list = events.filter((e) => sameDate(e.start, DD));
+      const list = events.filter((e) => !e.allDay && sameDate(e.start, DD));
       const busy = list.filter((e) => e.name.trim() && (e.id !== s.naming || s.rename)).map((e) => [minOfDay(e.start), minOfDay(e.start) + lenOf(e)]).sort((p, q) => p[0] - q[0]);
       const gaps = [], opened = [];
       const dOff = Math.round((new Date(DD.getFullYear(), DD.getMonth(), DD.getDate()) - T) / 86400000);
@@ -1287,6 +1335,19 @@ class Component extends DCLogic {
       return { L: L, pills: pills, hours: hours, events: evs, gaps: gaps, style: 'position:absolute;left:' + (i * 360) + 'px;top:0;width:360px;height:100%' };
     };
     const panes = [-1, 0, 1].map((o, i) => paneFor(s.dayOff + o, i));
+    // all-day events sit in a band above the hours and slide with the day
+    const bandPanes = [-1, 0, 1].map((o, i) => {
+      const DD = dayDate(s.dayOff + o);
+      return {
+        style: 'position:absolute;left:' + (i * 360) + 'px;top:0;width:360px;height:100%;box-sizing:border-box;padding:2px 12px 6px 48px;display:flex;flex-direction:column;gap:4px',
+        items: events.filter((e) => e.allDay && e.name.trim() && covers(e, DD)).map((e) => ({
+          name: e.name,
+          aria: e.name + ', all day. Open details',
+          open: () => { saveScroll(); this.setState(merge(commitName(), { view: 'detail', detailId: e.id })); }
+        }))
+      };
+    });
+    const bandN = bandPanes[1].items.length;
     this._yNow = (m) => panes[1].L.yOf(m);
     // When the day folds around a just-added or just-moved event, bring that event to the top of the view.
     if (this._pendingTopId != null) {
@@ -1311,7 +1372,7 @@ class Component extends DCLogic {
     for (let i = 0; i < MWEEKS * 7; i++) {
       const c = new Date(wk00.getFullYear(), wk00.getMonth(), wk00.getDate() + i - MBACK * 7);
       const off = Math.round((c - T) / 86400000);
-      const n = events.filter((e) => e.name.trim() && sameDate(e.start, c)).length;
+      const n = events.filter((e) => e.name.trim() && covers(e, c)).length;
       const isToday = off === 0;
       const first = c.getDate() === 1;
       cells.push({
@@ -1356,9 +1417,10 @@ class Component extends DCLogic {
         days.push({
           date: c, letter: 'SMTWTFS'[i], num: String(c.getDate()),
           numStyle: 'min-width:18px;height:18px;box-sizing:border-box;padding:0 3px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:' + (isT ? 700 : 600) + ';line-height:1;' + (isT ? 'background:' + accent + ';color:#ffffff' : 'color:#1c1c1c'),
-          colStyle: 'position:absolute;top:0;bottom:0;left:calc(44px + (100% - 44px) * ' + i + ' / 7);width:1px;background:#d6d6d2'
+          colStyle: 'position:absolute;top:0;bottom:0;left:calc(44px + (100% - 44px) * ' + i + ' / 7);width:1px;background:#d6d6d2',
+          adStyle: 'position:absolute;left:6px;right:6px;bottom:1px;height:3px;border-radius:2px;background:' + (events.some((e) => e.allDay && e.name.trim() && covers(e, c)) ? '#555555' : 'transparent')
         });
-        events.filter((e) => e.name.trim() && sameDate(e.start, c)).forEach((e) => {
+        events.filter((e) => !e.allDay && e.name.trim() && sameDate(e.start, c)).forEach((e) => {
           evs.push({
             aria: e.name + ', ' + c.toLocaleDateString('en-US', { weekday: 'long' }) + ' ' + timeLabel(e.start) + ' to ' + timeLabel(e.end),
             style: 'position:absolute;left:calc(44px + (100% - 44px) * ' + i + ' / 7 + 2px);width:calc((100% - 44px) / 7 - 3px);top:' + (WPAD + minOfDay(e.start) / 60 * WH + 1) + 'px;height:' + Math.max(lenOf(e) / 60 * WH - 2, 10) + 'px;border-radius:3px;box-sizing:border-box;border:1px solid #6e6e6e;background:#dcdcd8'
@@ -1455,9 +1517,11 @@ class Component extends DCLogic {
     const timeStr = (v) => v.h + ':' + pad(v.mi) + v.ap.toLowerCase();
     const a = vals.start, z = vals.end;
     const sameDay = a.y === z.y && a.m === z.m && a.d === z.d;
-    const read = sameDay
-      ? { line1: dateStr(a), line2: timeStr(a) + ' to ' + timeStr(z) }
-      : { line1: dateStr(a) + ', ' + timeStr(a), line2: 'to ' + dateStr(z) + ', ' + timeStr(z) };
+    const read = allDay
+      ? (sameDay ? { line1: dateStr(a), line2: 'All day', tz: '' } : { line1: dateStr(a) + ' to', line2: dateStr(z), tz: '' })
+      : sameDay
+        ? { line1: dateStr(a), line2: timeStr(a) + ' to ' + timeStr(z), tz: 'PST' }
+        : { line1: dateStr(a) + ', ' + timeStr(a), line2: 'to ' + dateStr(z) + ', ' + timeStr(z), tz: 'PST' };
     const canDelete = s.view === 'detail' && !!ev;
     const deleteEvent = () => {
       if (!canDelete) return;
@@ -1484,7 +1548,7 @@ class Component extends DCLogic {
 
     const resetAll = () => {
       this._dayScroll = null; this._monthScroll = null; this._pendingTopId = null; this._scrollAdjust = null; this._animating = false; this._resetScroll = true; this._resetTrack = true;
-      this.setState({ view: 'day', dayOff: 0, monthOff: 0, monthRow: 26, naming: null, detailId: null, edit: null, mode: 'idle', buf: '', endsOpen: false, shift: false, opt: false, slide: '', slideN: 0, nextId: 8, moveId: null, moveStart: 0, rename: false, menu: false, expandDay: null, openGaps: [], animLayout: false, events: null });
+      this.setState({ view: 'day', dayOff: 0, monthOff: 0, monthRow: 26, naming: null, detailId: null, edit: null, mode: 'idle', buf: '', endsOpen: false, shift: false, opt: false, slide: '', slideN: 0, nextId: 9, moveId: null, moveStart: 0, rename: false, menu: false, expandDay: null, openGaps: [], animLayout: false, events: null });
     };
     this._resetAll = resetAll;
     const tourPending = !this._tourEver && window.__PROTO_AUTOPLAY && window.location.hash !== '#try' && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1520,6 +1584,8 @@ class Component extends DCLogic {
       toggleMenu: () => this.setState(merge(s.menu ? {} : commitName(), { menu: !s.menu })),
       dayTitle: dayTitle, monthTitle: monthTitle, panes: panes, pins: pins, wkHours: wkHours, cells: cells,
       dayDown: dayDown, dayClick: dayClick, monthDown: monthDown,
+      hasAllDay: bandN > 0, bandPanes: bandPanes,
+      bandStyle: 'flex:none;position:relative;width:360px;overflow:hidden;height:' + (bandN * 34 + 4) + 'px;border-bottom:1px solid #c4c4c0',
       goMonth: () => {
         // already in month view: the button scrolls back so the current week is the top row
         if (s.view === 'month') {
@@ -1544,7 +1610,7 @@ class Component extends DCLogic {
       topRows: topRows,
       endRows: endRows,
       endsCollapsed: !s.endsOpen,
-      endsText: 'Ends ' + (sameDay ? '' : MONTHS[z.m - 1] + ' ' + z.d + ', ') + timeStr(z),
+      endsText: allDay ? 'Ends ' + MONTHS[z.m - 1] + ' ' + z.d : 'Ends ' + (sameDay ? '' : MONTHS[z.m - 1] + ' ' + z.d + ', ') + timeStr(z),
       openEnds: () => this.setState(merge(commit(), { endsOpen: true, edit: { row: 'end-date', idx: 0 }, mode: 'sel', buf: '' })),
       editing: editing,
       closeEdit: () => this.setState(merge(commit(), exit)),

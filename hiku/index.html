@@ -143,7 +143,11 @@ body.lite .phone::after{border-color:#5c5d60}
 .rbar{flex:none;height:42px;background:#f3f3f3;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;padding:0 6px;font-weight:500;font-size:17px;color:#555;overflow:hidden}
 .rbar button{width:36px;height:36px;display:grid;place-items:center;color:#777}
 .rbar svg{width:18px;height:18px;fill:currentColor}
-.rbar .peek{opacity:.45;font-size:15px;position:absolute;right:42px;width:60px;overflow:hidden;white-space:nowrap}
+.car{flex:1;min-width:0;align-self:stretch;position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.ctr{position:absolute;top:0;left:50%;height:100%;display:flex;transform:translateX(-50%)}
+.ctr.go{transition:transform .32s cubic-bezier(.3,.7,.3,1)}
+.cs{flex:none;width:140px;height:100%;display:flex;align-items:center;justify-content:center;white-space:nowrap;opacity:.4;transition:opacity .32s}
+.cs.on{opacity:1}
 .sum{flex:none;height:62px;background:#a9d3f5;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 10px;color:#1b4a78;font-size:15px;line-height:1.2;font-weight:500}
 .send{height:44px;padding:0 24px;border-radius:22px;background:var(--blue);color:#fff;font-size:16px;font-weight:500}
 .send:disabled{opacity:.55;cursor:default}
@@ -531,7 +535,7 @@ function vAdd(){
  <div class="two"><button data-act="scan">Scan to<br>enter</button><button data-act="regulars" class="${S.mode==='regulars'?'on':''}">Pick from<br>regulars</button></div>
  <div class="scroll" style="background:${S.sugs.length?'#ececec':'#fff'}" id="sc">${list}</div>
  <div class="kb">${kbRow('QWERTYUIOP')}${kbRow('ASDFGHJKL')}<div class="kr"><button class="k f" style="min-width:42px" data-act="shift" aria-label="Shift"><svg viewBox="0 0 24 24"><path d="M12 4l8 9h-5v6H9v-6H4z" fill="${S.shift?'#000':'none'}"/></svg></button>${'ZXCVBNM'.split('').map(c=>`<button class="k" data-act="key" data-k="${c}">${S.shift?c:c.toLowerCase()}</button>`).join('')}<button class="k f" style="min-width:42px" data-act="bksp" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M9 6h11v12H9l-6-6z M12 9l5 6M17 9l-5 6"/></svg></button></div>
- <div class="kr" style="gap:5px;padding:0 1px"><button class="k f" style="min-width:42px" data-act="noop" data-t="Number keys not needed here">123</button><button class="k f" style="min-width:34px" data-act="noop" data-t="No emoji here">☺</button><button class="k f" style="min-width:34px" data-act="noop" data-t="Dictation isn’t available">⌁</button><button class="k sp" data-act="key" data-k=" ">space</button><button class="k dn ${S.added.length?'go':''}" data-act="closeAdd">Done</button></div></div></div>`;
+ <div class="kr" style="gap:5px;padding:0 1px"><button class="k f" style="min-width:42px" data-act="noop" data-t="Number keys not needed here">123</button><button class="k f" style="min-width:34px" data-act="noop" data-t="No emoji here">☺</button><button class="k f" style="min-width:34px" data-act="noop" data-t="Dictation isn’t available">⌁</button><button class="k sp" data-act="key" data-k=" ">space</button>${S.buf.trim()?`<button class="k dn" data-act="ret" aria-label="Return: add to list">return</button>`:`<button class="k dn ${S.added.length?'go':''}" data-act="closeAdd">Done</button>`}</div></div></div>`;
 }
 function vMenu(){
  const on=online().length;
@@ -558,7 +562,7 @@ function vOnline(){
  const r=RETAILERS[S.ret],o=RETAILERS[1-S.ret],its=sendable(),tot=its.reduce((a,i)=>a+i.pr,0);
  const body=its.map((i,k)=>{const ic=ICONS[k%3];return`<div class="prow"><div class="ph1"><span>${esc(i.n.length>22?i.n.slice(0,20)+'…':i.n)}</span>${ic==='bt'?I.bt:ic==='bc'?I.bc:'<span class="tg">ABC</span>'}</div><div class="ph2"><span>${esc(i.d)}</span><b>${money(i.pr)}</b></div><button class="dns" data-act="dont" data-id="${i.id}">Don’t send</button></div>`}).join('');
  return`${statusbar()}${bar(['menu','Open menu',I.menu],'Get it now',null)}
- <div class="fwrap ${S.fade==='hide'?'fhide':S.fade==='in'?'fin':''}"><div class="rbar"><button data-act="retailer" aria-label="Previous retailer"><svg viewBox="0 0 24 24"><path d="M16 5l-9 7 9 7z"/></svg></button><span>${r.n}</span><span class="peek">${o.n}</span><button data-act="retailer" aria-label="Next retailer"><svg viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z"/></svg></button></div>
+ <div class="fwrap ${S.fade==='hide'?'fhide':S.fade==='in'?'fin':''}"><div class="rbar"><button data-act="retailer" data-dir="-1" aria-label="Previous retailer"><svg viewBox="0 0 24 24"><path d="M16 5l-9 7 9 7z"/></svg></button><div class="car" aria-live="polite"><div class="ctr" id="ctr"><span class="cs" aria-hidden="true">${o.n}</span><span class="cs on">${r.n}</span><span class="cs" aria-hidden="true">${o.n}</span></div></div><button data-act="retailer" data-dir="1" aria-label="Next retailer"><svg viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z"/></svg></button></div>
  <div class="sum"><span>${its.length} item${its.length===1?'':'s'}<br>${money(tot)}</span><button class="send" data-act="send" ${its.length?'':'disabled'}>Send to cart</button></div>
  <div class="scroll" id="sc">${body}</div></div>`;
 }
@@ -602,7 +606,7 @@ function addItem(name){
  S.buf='';S.mode='type';S.shift=true;
 }
 const raf2=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
-let closing=false,busy=false;
+let closing=false,busy=false,sliding=false;
 function closeMenuAnim(fn){
  if(closing)return;closing=true;
  if(fn)fn();
@@ -620,6 +624,7 @@ const A={
  bksp(){S.buf=S.buf.slice(0,-1);S.shift=S.buf==='';render()},
  shift(){S.shift=!S.shift;render()},
  sug(d){const s=S.sugs[+d.i];if(s){addItem(s.n);render()}},
+ ret(){if(!S.buf.trim()){A.closeAdd();return}S.sugs=sugList();const s=S.sugs[0];addItem(s?s.n:S.buf);render()},
  scan(){const pool=CATALOG.map(c=>c[0]).filter(n=>!active(S.cur).some(i=>i.n===n));addItem(pool[Math.floor(Math.random()*pool.length)]||'Apples');render()},
  regulars(){S.mode=S.mode==='regulars'?'type':'regulars';S.buf='';render()},
  done(d){const el=$('r'+d.id);if(el)el.classList.add('gone');setTimeout(()=>{const it=S.items.find(i=>i.id===+d.id);if(it)it.done=true;render()},180)},
@@ -639,7 +644,15 @@ const A={
  tag(d){S.chooseId=+d.id;S.screen='choose';render()},
  tl(d){const it=S.items.find(i=>i.id===S.chooseId);if(it.l.includes(d.l)){if(it.l.length>1)it.l=it.l.filter(x=>x!==d.l)}else it.l.push(d.l);render()},
  backChoose(){S.screen='recent';render()},
- retailer(){S.ret=1-S.ret;render()},
+ retailer(d){
+  /* carousel: the next store slides into the middle, then the list reprices */
+  if(sliding)return;const t=$('ctr'),dir=+(d&&d.dir)||1;
+  if(!t){S.ret=1-S.ret;render();return}
+  sliding=true;const sl=t.children;
+  t.classList.add('go');t.style.transform='translateX(calc(-50% '+(dir>0?'-':'+')+' 140px))';
+  sl[1].classList.remove('on');sl[dir>0?2:0].classList.add('on');
+  setTimeout(()=>{sliding=false;S.ret=1-S.ret;render()},330);
+ },
  dont(d){S.excl.add(+d.id);render()},
  send(){
   if(busy)return;S.sent=sendable();if(!S.sent.length)return;busy=true;
@@ -663,7 +676,7 @@ scr.addEventListener('mousedown',e=>{if(e.target.closest('.k'))e.preventDefault(
 document.addEventListener('keydown',e=>{
  if(S.screen!=='add'||S.anim==='out'||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='Backspace'){e.preventDefault();A.bksp()}
- else if(e.key==='Enter'){e.preventDefault();render();const s=S.sugs[0];if(s){addItem(s.n);render()}}
+ else if(e.key==='Enter'){e.preventDefault();A.ret()}
  else if(e.key==='Escape')A.closeAdd();
  else if(e.key.length===1){e.preventDefault();S.shift=S.buf==='';typeChar(e.key);render()}
 });
