@@ -43,7 +43,16 @@ button{font-family:inherit;cursor:pointer}
 [data-mscroll]::-webkit-scrollbar{display:none}
 .tdot.dotp{background:rgba(28,28,28,0.55) !important;box-shadow:0 0 0 7px rgba(255,255,255,0.45),0 2px 8px rgba(0,0,0,0.4) !important}
 .cap{position:absolute;left:0;top:1006px;width:657px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none}
-[data-side="1"] .cap{left:572px;top:auto;bottom:565px;width:260px;height:auto;align-items:flex-start;justify-content:flex-end;gap:10px;text-align:left}
+[data-side="1"] .cap{left:572px;top:auto;bottom:565px;width:320px;height:auto;align-items:flex-start;justify-content:flex-end;gap:12px;text-align:left}
+.capt{min-height:30px;font-size:24px;font-weight:600;line-height:30px;color:#f2f2f2}
+.caph{font-size:16px;line-height:22px;color:#c8c8c8}
+[data-side="1"] .capt{font-size:32px;line-height:38px;min-height:38px;letter-spacing:-0.01em}
+[data-side="1"] .caph{font-size:19px;line-height:26px}
+/* ?ink=dark: caption and buttons for a light page behind the demo */
+.inkdark .capt{color:#22211e}.inkdark .caph{color:#55524c}
+.inkdark .rst{background:transparent !important;border-color:#8f8b83 !important;color:#2e2c28 !important}
+.inkdark .rst:hover{border-color:#22211e !important;color:#000000 !important}
+.inkdark .rst:focus-visible{outline-color:#22211e}
 .rst:hover{border-color:#bdbdbd !important;color:#ffffff !important}
 .rst:focus-visible{outline:2px solid #ffffff;outline-offset:2px}
 .evname::placeholder{color:#555555}
@@ -359,8 +368,8 @@ button{font-family:inherit;cursor:pointer}
     </sc-if>
   </button>
   <div class="cap">
-    <div role="status" style="min-height:28px;font-size:22px;font-weight:600;line-height:28px;color:#f2f2f2">{{tourText}}</div>
-    <div style="font-size:15px;line-height:20px;color:#c8c8c8">{{tourHint}}</div>
+    <div role="status" class="capt">{{tourText}}</div>
+    <div class="caph">{{tourHint}}</div>
   </div>
   <div data-dot="1" class="tdot" aria-hidden="true" style="position:absolute;left:0;top:0;width:30px;height:30px;box-sizing:border-box;border-radius:15px;background:rgba(255,255,255,0.6);border:2px solid #1c1c1c;box-shadow:0 0 0 2px rgba(255,255,255,0.85),0 2px 8px rgba(0,0,0,0.4);pointer-events:none;opacity:0;z-index:30;transform:translate(320px,520px)"></div>
 </div>
@@ -553,19 +562,24 @@ class Component extends DCLogic {
       const side = kS >= kB * 0.85, k = side ? kS : kB;
       if (side) box.setAttribute('data-side', '1'); else box.removeAttribute('data-side');
       ph.style.transform = 'scale(' + k + ')';
-      ph.style.left = (side ? PAD * k : 0) + 'px';
+      // beside the phone, centre the phone and its caption together as one group
+      // (phone body starts 113 units into the phone frame; the caption's text ends about 872)
+      ph.style.left = (side ? ((657 + 2 * PAD - (872 - 113)) / 2 - 113) * k : 0) + 'px';
       ph.style.height = (side ? 1011 : 1071) + 'px';
       box.style.width = ((side ? 657 + 2 * PAD : 657) * k) + 'px';
       box.style.height = ((side ? 1011 : 1071) * k) + 'px';
     };
     window.addEventListener('resize', this._fit);
     // ?bg=2e2c28 on the address matches the page the demo is embedded in
-    const bg = (/[?&]bg=([0-9a-fA-F]{6})(?:&|$)/.exec(window.location.search) || [])[1];
+    // ?bg=none makes it see-through, so the host page shows behind the phone
+    const bg = (/[?&]bg=([0-9a-fA-F]{6}|none|transparent)(?:&|$)/.exec(window.location.search) || [])[1];
     if (bg && !document.querySelector('style[data-bg]')) {
       const st = document.createElement('style'); st.setAttribute('data-bg', '1');
-      st.textContent = 'html,body,[data-root],[data-phone]{background:#' + bg + ' !important}';
+      st.textContent = 'html,body,[data-root],[data-phone]{background:' + (/^[0-9a-f]{6}$/i.test(bg) ? '#' + bg : 'transparent') + ' !important}';
       document.head.appendChild(st);
     }
+    // ?ink=dark: the caption and buttons go dark, for a light page behind the demo
+    if (/[?&]ink=dark(?:&|$)/.test(window.location.search)) document.documentElement.classList.add('inkdark');
     this._onFs = () => { this.setState({ fs: !!document.fullscreenElement }); this._fit(); };
     document.addEventListener('fullscreenchange', this._onFs);
     this._fit();
