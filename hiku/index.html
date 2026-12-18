@@ -558,7 +558,7 @@ function vAdd(){
  <div class="two"><button data-act="scan">Scan to<br>enter</button><button data-act="regulars" class="${S.mode==='regulars'?'on':''}">Pick from<br>regulars</button></div>
  <div class="scroll" style="background:${S.sugs.length?'#ececec':'#fff'}" id="sc">${list}</div>
  <div class="kb">${kbRow('QWERTYUIOP')}${kbRow('ASDFGHJKL')}<div class="kr"><button class="k f" style="min-width:42px" data-act="shift" aria-label="Shift"><svg viewBox="0 0 24 24"><path d="M12 4l8 9h-5v6H9v-6H4z" fill="${S.shift?'#000':'none'}"/></svg></button>${'ZXCVBNM'.split('').map(c=>`<button class="k" data-act="key" data-k="${c}">${S.shift?c:c.toLowerCase()}</button>`).join('')}<button class="k f" style="min-width:42px" data-act="bksp" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M9 6h11v12H9l-6-6z M12 9l5 6M17 9l-5 6"/></svg></button></div>
- <div class="kr" style="gap:5px;padding:0 1px"><button class="k f" style="min-width:42px" data-act="noop" data-t="Number keys not needed here">123</button><button class="k f" style="min-width:34px" data-act="noop" data-t="No emoji here">☺</button><button class="k f" style="min-width:34px" data-act="noop" data-t="Dictation isn’t available">⌁</button><button class="k sp" data-act="key" data-k=" ">space</button><button class="k dn ${S.buf.trim()?'go':''}" data-act="ret" aria-label="${S.buf.trim()?'Return: add to list':'Return: close'}">return</button></div></div></div>`;
+ <div class="kr" style="gap:5px;padding:0 1px"><button class="k f" style="min-width:42px" data-act="noop" data-t="Number keys not needed here">123</button><button class="k f" style="min-width:34px" data-act="noop" data-t="No emoji here">☺</button><button class="k f" style="min-width:34px" data-act="noop" data-t="Dictation isn’t available">⌁</button><button class="k sp" data-act="key" data-k=" ">space</button><button class="k dn ${S.buf.trim()?'go':''}" data-act="ret" aria-label="Return: add to list">return</button></div></div></div>`;
 }
 function vMenu(){
  const on=online().length;
@@ -648,7 +648,7 @@ const A={
  shift(){S.shift=!S.shift;render()},
  sug(d){const s=S.sugs[+d.i];if(s){addItem(s.n);render()}},
  /* Return commits exactly what's typed (a typed catalog name still picks up its aisle and price) */
- ret(){if(!S.buf.trim()){A.closeAdd();return}addItem(S.buf);render()},
+ ret(){if(!S.buf.trim())return;addItem(S.buf);render()},
  scan(){const pool=CATALOG.map(c=>c[0]).filter(n=>!active(S.cur).some(i=>i.n===n));addItem(pool[Math.floor(Math.random()*pool.length)]||'Apples');render()},
  /* Pick from regulars: a checklist; Done adds everything checked, Cancel adds nothing */
  regulars(){S.mode='type';S.buf='';S.reg={sel:new Set(),anim:'in'};render()},
@@ -843,7 +843,7 @@ function startTour(){
   await tap(()=>byText('.rgrow','Avocados'),450);
   await tap(()=>byText('.rgrow','Sourdough bread'),650);
   await tap(()=>q('[data-act="regDone"]'),900);
-  await tap(()=>q('.k.dn'),300);await idle();await sleep(300);
+  await tap(()=>q('[data-act="closeAdd"]'),300);await idle();await sleep(300);
   await say('The list sorts itself by aisle.');
   await sleep(1300);
   await say('Swipe an item off as you shop.');
