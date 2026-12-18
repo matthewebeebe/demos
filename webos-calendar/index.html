@@ -42,10 +42,10 @@ button{font-family:inherit;cursor:pointer}
 .gp1{animation:gp1 .45s ease-out}
 [data-mscroll]::-webkit-scrollbar{display:none}
 .tdot.dotp{background:rgba(28,28,28,0.55) !important;box-shadow:0 0 0 7px rgba(255,255,255,0.45),0 2px 8px rgba(0,0,0,0.4) !important}
-.cap{position:absolute;left:0;top:1006px;width:657px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none}
+.cap{position:absolute;left:0;top:1006px;width:657px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none}
 [data-side="1"] .cap{left:572px;top:auto;bottom:565px;width:320px;height:auto;align-items:flex-start;justify-content:flex-end;gap:12px;text-align:left}
-.capt{min-height:30px;font-size:24px;font-weight:600;line-height:30px;color:#f2f2f2}
-.caph{font-size:16px;line-height:22px;color:#c8c8c8}
+.capt{text-wrap:balance;min-height:42px;font-size:34px;font-weight:600;line-height:42px;letter-spacing:-0.01em;color:#f2f2f2}
+.caph{font-size:23px;line-height:30px;color:#c8c8c8}
 [data-side="1"] .capt{font-size:32px;line-height:38px;min-height:38px;letter-spacing:-0.01em}
 [data-side="1"] .caph{font-size:19px;line-height:26px}
 /* ?ink=dark: caption and buttons for a light page behind the demo */
@@ -558,16 +558,16 @@ class Component extends DCLogic {
       // wide enough: captions sit beside the phone, above the two buttons; otherwise they go below it
       const w = window.innerWidth, h = window.innerHeight, PAD = 190;
       const cap = document.fullscreenElement ? 1.6 : 1;
-      const kS = Math.min(cap, h / 1011, w / (657 + 2 * PAD)), kB = Math.min(cap, h / 1071, w / 657);
+      const kS = Math.min(cap, h / 1011, w / (657 + 2 * PAD)), kB = Math.min(cap, h / 1111, w / 657);
       const side = kS >= kB * 0.85, k = side ? kS : kB;
       if (side) box.setAttribute('data-side', '1'); else box.removeAttribute('data-side');
       ph.style.transform = 'scale(' + k + ')';
       // beside the phone, centre the phone and its caption together as one group
       // (phone body starts 113 units into the phone frame; the caption's text ends about 872)
       ph.style.left = (side ? ((657 + 2 * PAD - (872 - 113)) / 2 - 113) * k : 0) + 'px';
-      ph.style.height = (side ? 1011 : 1071) + 'px';
+      ph.style.height = (side ? 1011 : 1111) + 'px';
       box.style.width = ((side ? 657 + 2 * PAD : 657) * k) + 'px';
-      box.style.height = ((side ? 1011 : 1071) * k) + 'px';
+      box.style.height = ((side ? 1011 : 1111) * k) + 'px';
     };
     window.addEventListener('resize', this._fit);
     // ?bg=2e2c28 on the address matches the page the demo is embedded in
