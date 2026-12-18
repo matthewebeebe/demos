@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rootstock — brand and marketing</title>
+<meta name="description" content="A slideshow of Rootstock brand and marketing work: logos, seasonal flyers, an event display, ads, product art, signage, the delivery van and pickup.">
+<style>
+:root{--bg:#2e2c28;--ink:#f2f2f2;--mute:#c8c8c8;--line:#6a6a6a;--btn:#2a2a2a}
+html.inkdark{--ink:#22211e;--mute:#55524c;--line:#8f8b83;--btn:transparent}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+.track{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:none;width:100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
+.slide button{all:unset;cursor:zoom-in;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.slide img{display:block;width:100%;height:100%;object-fit:contain;}
+:fullscreen .slide button{cursor:zoom-out}
+.bar{flex:none;padding:12px 2px 2px}
+.row{display:flex;align-items:center;gap:16px;margin-top:12px}
+.thumbs{flex:1;min-width:0;display:flex;gap:8px}
+.thumbs button{flex:0 1 112px;min-width:0;aspect-ratio:16/9;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;background:none;opacity:.55;outline:2px solid transparent;outline-offset:2px;transition:opacity .15s,outline-color .15s}
+.thumbs button:hover{opacity:.85}
+.thumbs button[aria-current=true]{opacity:1;outline-color:var(--ink)}
+.thumbs button:focus-visible{opacity:1;outline-color:var(--ink)}
+.thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+.cap{min-height:20px;font-size:15px;line-height:20px;color:var(--ink)}
+.cap b{font-weight:600}
+.cap span{color:var(--mute)}
+.ctl{flex:none;display:flex;gap:8px}
+.ctl button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--btn);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.ctl button:hover{border-color:var(--ink)}
+.ctl button:disabled{opacity:.35;cursor:default;border-color:var(--line)}
+.ctl button:focus-visible,.slide button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ctl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:fullscreen body,:fullscreen{background:#111}
+:fullscreen .bar{padding:12px 20px 16px}
+:fullscreen .thumbs button{flex-basis:140px}
+:fullscreen{--ink:#f2f2f2;--mute:#c8c8c8;--line:#6a6a6a;--btn:#2a2a2a}
+@media (max-width:520px){.cap{font-size:14px;line-height:19px}.row{gap:10px}.thumbs{gap:6px}.ctl #prev,.ctl #next{display:none}}
+@media (prefers-reduced-motion:reduce){.track{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="track" id="track" tabindex="0" aria-label="Rootstock brand and marketing slides" aria-roledescription="carousel"></div>
+<div class="bar">
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <div class="row">
+  <div class="thumbs" id="thumbs" aria-label="Slides"></div>
+  <div class="ctl">
+    <button id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="next" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="fs" aria-label="View full screen"><svg viewBox="0 0 24 24"><path d="M9 5H5v4M15 5h4v4M9 19H5v-4M15 19h4v-4"/></svg></button>
+  </div>
+  </div>
+</div>
+<script>
+{
+const RATIO=3/4; /* stage height ÷ width: suits this mix of square and wide images */
+/* edit captions here: [image, label, description]; images are served from the Rootstock case study on bepragmattic.com */
+const IMG='https://images.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/';
+const slides=[
+ [IMG+'0e5c646a-9607-411d-8abf-a52fd3ec0810/Both+Rootstock+Logo+with+big+background%402x.jpg','The logos.','Engraved fruit with a ribbon wordmark.'],
+ [IMG+'0319b9b4-054a-4dfa-9ba9-a7950602e338/Rootstock+Seasonal+Flyer+Collection.png','Seasonal flyers.','One reusable system for every new campaign.'],
+ [IMG+'dc884667-ffa7-4d98-9bd3-00131b66897c/Pastel+Rootstock+Berry+Club+Flyer+Display.png','Event display.','“Don’t squash these berries!”—a Berry Club table at a squash club.'],
+ [IMG+'2236b201-24aa-4bd3-ba74-c9a8c6ea02c5/Rootstock+apartment+add+grid.png','Ad for apartment communities.','Produce photography around the logo.'],
+ [IMG+'3dd75467-e60b-457e-b69c-daa27d47e369/Box+of+Berries.png','Box of Berries.','Product art for a seasonal offer.'],
+ [IMG+'23af66be-592e-45b0-baea-2c134bb61fb5/yard+sign.png','Yard signs.','Marking each pickup location.'],
+ [IMG+'745598e5-c1ac-47a2-99c2-f06cd0bb9668/little+van.png','The delivery van.',''],
+ [IMG+'62fc32ad-d8f6-48a7-aaaa-c9a0cee333e1/pick+up+point.png','Pickup day.','Branded boxes, labeled and ready.']
+];
+const q=location.search;
+const bg=(/[?&]bg=([0-9a-fA-F]{6}|none|transparent)(?:&|$)/.exec(q)||[])[1];
+if(bg)document.documentElement.style.setProperty('--bg',/^[0-9a-f]{6}$/i.test(bg)?'#'+bg:'transparent');
+if(/[?&]ink=dark(?:&|$)/.test(q))document.documentElement.classList.add('inkdark');
+const $=id=>document.getElementById(id),track=$('track');
+track.innerHTML=slides.map((s,i)=>`<div class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${slides.length}"><button aria-label="View full screen"><img src="${s[0]}?format=1500w" alt="${(s[1]+' '+s[2]).replace(/"/g,'&quot;')}"></button></div>`).join('');
+$('thumbs').innerHTML=slides.map((s,i)=>`<button data-i="${i}" aria-label="Slide ${i+1}: ${s[1].replace(/"/g,'&quot;')}"><img src="${s[0]}?format=300w" alt=""></button>`).join('');
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+let cur=0;
+const show=()=>{
+ const s=slides[cur];
+ $('cap').innerHTML='';const b=document.createElement('b');b.textContent=s[1]+' ';const sp=document.createElement('span');sp.textContent=s[2];$('cap').append(b,sp);
+ [...$('thumbs').children].forEach((b,i)=>b.setAttribute('aria-current',i===cur?'true':'false'));
+ $('prev').disabled=cur===0;$('next').disabled=cur===slides.length-1;
+};
+/* buttons and keys move to a target slide at once, so quick repeated presses add up */
+let target=null,tt=0;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));target=cur=i;show();clearTimeout(tt);tt=setTimeout(()=>target=null,800);track.scrollTo({left:i*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+track.addEventListener('scroll',()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(target!==null){if(i===target)target=null;return}if(i!==cur){cur=i;show()}},{passive:true});
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}});
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('fs').onclick=fs;track.addEventListener('click',e=>{if(e.target.closest('.slide button'))fs()});
+document.addEventListener('fullscreenchange',()=>{const f=!!document.fullscreenElement;$('fs').setAttribute('aria-label',f?'Exit full screen':'View full screen');requestAnimationFrame(()=>track.scrollLeft=cur*track.clientWidth)});
+addEventListener('resize',()=>{track.scrollLeft=cur*track.clientWidth});
+show();
+/* tell the host page how tall to be, so the slide fills the full width:
+   the slide's 16:9 height plus the caption (sized for the longest one) and thumbnails */
+const bar=document.querySelector('.bar'),cap=$('cap');
+let lastH=0;
+const size=()=>{
+ if(document.fullscreenElement)return;
+ const keep=cap.innerHTML;let m=0;
+ cap.style.minHeight='0';
+ for(const s of slides){cap.innerHTML='<b></b><span></span>';cap.firstChild.textContent=s[1]+' ';cap.lastChild.textContent=s[2];m=Math.max(m,cap.offsetHeight)}
+ cap.innerHTML=keep;cap.style.minHeight=m+'px';
+ const h=Math.ceil(innerWidth*RATIO+bar.offsetHeight);
+ if(Math.abs(h-lastH)>1&&parent!==window){lastH=h;parent.postMessage({type:'hx-height',h:h},'*')}
+};
+addEventListener('resize',size);addEventListener('load',size);document.fonts&&document.fonts.ready.then(size);size();
+}
+</script>
+</body>
+</html>
