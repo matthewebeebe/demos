@@ -580,12 +580,12 @@ class Component extends DCLogic {
       // ?mode=preview: only the phone itself (537 x 1011, starting 60 units into its frame), filling the space
       // ?look=hero (with preview): the phone large and cropped below the screen, on a blurred backdrop
       if (window.HXPreview && window.HXPreview.on && /[?&]look=hero(?:&|$)/.test(window.location.search)) {
-        // shows the phone from just below its top edge (unit 50) to the first rows of the keyboard (unit 830)
-        const kh = Math.min(h / 780, w * 0.62 / 537);
+        // shows the phone from just below its top edge (unit 75) to the top row of the keyboard (unit 790)
+        const kh = Math.min(h / 715, w * 0.66 / 537);
         box.removeAttribute('data-side');
         ph.style.transform = 'scale(' + kh + ')';
         ph.style.left = (-60 * kh) + 'px';
-        ph.style.top = (-50 * kh) + 'px';
+        ph.style.top = (-75 * kh) + 'px';
         ph.style.height = '1011px';
         box.style.width = (537 * kh) + 'px';
         box.style.height = h + 'px';
