@@ -5,7 +5,8 @@
    1. Height: a demo reports how tall it wants to be; its iframe is set to that height.
    2. Overlay: a demo in preview mode (?mode=preview) asks to open; the full demo opens in an overlay
       on this page. Close with the × button, the Esc key, or a click outside the demo.
-   3. Anything else: any element with data-hx-open="https://…" opens that page in the same overlay
+   3. Previews with ?go=/page lead to that page on this site instead of opening.
+   4. Anything else: any element with data-hx-open="https://…" opens that page in the same overlay
       (optionally titled with data-hx-title). Without this script, a link keeps working as a link. */
 (function(){
   if(window.__hxHost)return;window.__hxHost=true;
@@ -84,6 +85,11 @@
     if(d.type==='hx-height'&&typeof d.h==='number'){f.style.aspectRatio='auto';f.style.height=Math.round(d.h)+'px'}
     else if(d.type==='hx-hello'){try{e.source.postMessage({type:'hx-host'},'*')}catch(err){}}
     else if(d.type==='hx-open'){open(fullUrl(f),f.getAttribute('title'),false)}
+    else if(d.type==='hx-go'){
+      /* a preview with ?go=/page leads to that page on this site; the address comes from the frame's own src */
+      var g=new URL(f.getAttribute('src'),location.href).searchParams.get('go')||'';
+      if(/^\/(?!\/)/.test(g))location.href=g;
+    }
   });
 
   /* tell demos that loaded before this script that the overlay is here */

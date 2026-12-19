@@ -17,6 +17,12 @@
   label=label?decodeURIComponent(label.replace(/\+/g,' ')):'Open the demo';
   /* ?pill=0: no pill (the page has its own button); clicking the preview still opens it */
   var nopill=/[?&]pill=0(?:&|$)/.test(location.search);
+  /* ?go=/page: clicking the preview goes to that page on the host site (a case study, say) instead of
+     opening the demo; no pill */
+  var go=(/[?&]go=([^&#]+)/.exec(location.search)||[])[1];
+  go=go?decodeURIComponent(go):'';
+  if(!/^\/(?!\/)/.test(go))go='';
+  if(go)nopill=true;
   var api=window.HXPreview={on:on,calm:calm,hook:function(){}};
   /* opened in a host page's overlay: Esc inside the demo closes the overlay */
   if(!on&&parent!==window)addEventListener('keydown',function(e){if(e.key==='Escape'&&!document.fullscreenElement)try{parent.postMessage({type:'hx-esc'},'*')}catch(err){}});
@@ -32,6 +38,11 @@
   if(parent!==window)try{parent.postMessage({type:'hx-hello'},'*')}catch(e){}
 
   function open(){
+    if(go){
+      if(host){parent.postMessage({type:'hx-go'},'*');return}
+      try{top.location.href=new URL(go,document.referrer||location.href).href}catch(e){}
+      return;
+    }
     if(host){try{btn.blur()}catch(e){}parent.postMessage({type:'hx-open'},'*');return}
     var u=new URL(location.href);
     u.searchParams.delete('mode');u.searchParams.delete('ink');u.searchParams.delete('label');
@@ -60,7 +71,7 @@
    +'@media (prefers-reduced-motion:reduce){.hxp-pill{transition:none}}';
   function mount(){
     var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
-    btn=document.createElement('button');btn.className='hxp'+(/[?&]ink=dark(?:&|$)/.test(location.search)?' hxp-dark':'');btn.type='button';btn.setAttribute('aria-label',label);
+    btn=document.createElement('button');btn.className='hxp'+(/[?&]ink=dark(?:&|$)/.test(location.search)?' hxp-dark':'');btn.type='button';btn.setAttribute('aria-label',go?'Read the case study':label);
     btn.innerHTML=nopill?'':'<span class="hxp-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v4M15 5h4v4M9 19H5v-4M15 19h4v-4"/></svg>'+label.replace(/[<&]/g,'')+'</span>';
     document.body.appendChild(btn);
   }
