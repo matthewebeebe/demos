@@ -96,6 +96,6 @@
     var url=a.getAttribute('data-hx-open');
     if(!ok(url))return;
     e.preventDefault();
-    open(url,a.getAttribute('data-hx-title')||a.getAttribute('aria-label')||'',true);
+    open(url,a.getAttribute('data-hx-title')||a.getAttribute('aria-label')||'',!/\/\/matthewebeebe\.github\.io\/demos\//.test(url));
   });
 })();
