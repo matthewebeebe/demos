@@ -89,7 +89,7 @@
       if(df)await scrollTo(t,df.top+Math.max(0,df.h-H),5200);
       await t.sleep(1200);
       const grid=box('#team .team-grid'),team=box('#team');
-      if(grid)await scrollTo(t,grid.top+grid.h/2-H/2,2400);else if(team)await scrollTo(t,team.top,2400);
+      if(grid)await scrollTo(t,grid.top+grid.h/2-H/2+140,2400);else if(team)await scrollTo(t,team.top,2400);
       await t.say('In the team section, the dot follows your cursor.');
       await t.sleep(900);
       const av=[...doc().querySelectorAll('#team .team-avatar-container')];
