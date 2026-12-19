@@ -4,7 +4,7 @@
    as-is and the visitor scrolls it themselves. */
 (async function(){
   const SRC='https://numenor-site.vercel.app/';
-  const W=1280,H=800;
+  const W=1280,H=900;
   const f=document.getElementById('site');
   const HIDE='#edit-toggle,#save-btn,#edit-banner,#toast,.team-editor-overlay,.logo-editor-overlay,.section-bg-btn,.section-bg-input{display:none!important}'
     +'html{scrollbar-width:none;scroll-behavior:auto!important}html::-webkit-scrollbar{display:none}';
@@ -90,9 +90,9 @@
       await t.sleep(1200);
       const grid=box('#team .team-grid'),team=box('#team');
       if(grid)await scrollTo(t,grid.top+grid.h/2-H/2+100,2400);else if(team)await scrollTo(t,team.top,2400);
-      /* the grid's hover mode starts once its centre is ~55px above the middle of the window; settle exactly there */
+      /* the grid's hover mode starts once its centre is ~50px above the middle of the window; settle exactly there */
       const g=doc().querySelector('#team .team-grid');
-      if(g){const r=g.getBoundingClientRect();await scrollTo(t,win().scrollY+(r.top+r.height/2)-(H/2-55),500)}
+      if(g){const r=g.getBoundingClientRect();await scrollTo(t,win().scrollY+(r.top+r.height/2)-(H/2-50),500)}
       await t.say('In the team section, the dot follows your cursor.');
       await t.sleep(900);
       const av=[...doc().querySelectorAll('#team .team-avatar-container')];
