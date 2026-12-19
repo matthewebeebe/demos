@@ -30,8 +30,11 @@ button{font:inherit;color:inherit}
 @keyframes ds-ring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.4)}}
 
 /* caption + controls */
-.ds-bar{flex:none;display:flex;align-items:center;gap:20px;padding:14px 4px 4px}
-.ds-cap{flex:1;min-width:0}
+/* caption centred under the window; an empty column on the left balances the buttons on the right */
+.ds-bar{flex:none;display:grid;grid-template-columns:136px minmax(0,1fr) 136px;align-items:center;gap:20px;padding:14px 4px 4px}
+.ds-bar::before{content:''}
+.ds-cap{min-width:0;text-align:center}
+.ds-ctl{justify-self:end}
 .ds-t{font-size:19px;line-height:25px;font-weight:600;letter-spacing:-.01em;min-height:25px;text-wrap:balance;color:var(--ink)}
 .ds-h{font-size:14px;line-height:19px;color:var(--mute);margin-top:3px;min-height:19px;opacity:0;transition:opacity .25s}
 html:hover .ds-h,html:focus-within .ds-h,:fullscreen .ds-h{opacity:1}
@@ -47,5 +50,5 @@ html:hover .ds-h,html:focus-within .ds-h,:fullscreen .ds-h{opacity:1}
 /* ?mode=preview: just the window */
 .ds-preview .ds-bar{display:none}
 
-@media (max-width:520px){.ds-t{font-size:16px;line-height:21px;min-height:21px}.ds-h{font-size:13px}.ds-bar{gap:12px}.ds-ctl button{width:36px;height:36px}}
+@media (max-width:520px){.ds-t{font-size:16px;line-height:21px;min-height:21px}.ds-h{font-size:13px}.ds-bar{grid-template-columns:minmax(0,1fr);gap:10px}.ds-bar::before{display:none}.ds-ctl{justify-self:center}.ds-ctl button{width:36px;height:36px}}
 @media (prefers-reduced-motion:reduce){.ds-cursor{transition:none}}
