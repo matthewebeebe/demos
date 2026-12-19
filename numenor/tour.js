@@ -64,7 +64,7 @@
   const scrollTo=async(t,y,ms)=>{
     const w=win(),y0=w.scrollY,n=Math.max(1,Math.round(ms/16));
     y=Math.max(0,Math.min(y,doc().documentElement.scrollHeight-H));
-    for(let i=1;i<=n;i++){w.scrollTo(0,y0+(y-y0)*ease(i/n));await t.sleep(16)}
+    for(let i=1;i<=n;i++){w.scrollTo({top:y0+(y-y0)*ease(i/n),behavior:'instant'});await t.sleep(16)}
   };
   const box=sel=>{const el=doc().querySelector(sel);if(!el)return null;const r=el.getBoundingClientRect();return{top:r.top+win().scrollY,h:r.height,el}};
   const centre=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
