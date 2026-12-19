@@ -91,6 +91,17 @@
   greet();document.addEventListener('DOMContentLoaded',greet);addEventListener('load',greet);
 
   document.addEventListener('click',function(e){
+    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    /* an ordinary link (a Squarespace button, say) to one of the demos opens in the overlay too */
+    var l=e.target&&e.target.closest&&e.target.closest('a[href^="https://matthewebeebe.github.io/demos/"]');
+    if(l&&!l.hasAttribute('data-hx-open')&&/\/demos\/[^\/?#]+\/?(?:[?#]|$)/.test(l.href)){
+      var u=new URL(l.href);
+      u.searchParams.delete('mode');u.searchParams.delete('ink');u.searchParams.delete('label');u.searchParams.delete('pill');
+      u.searchParams.set('bg','none');u.hash='';
+      e.preventDefault();
+      open(u.href,l.getAttribute('aria-label')||l.textContent.trim()||'Demo',false);
+      return;
+    }
     var a=e.target&&e.target.closest&&e.target.closest('[data-hx-open]');
     if(!a)return;
     var url=a.getAttribute('data-hx-open');
