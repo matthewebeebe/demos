@@ -73,7 +73,7 @@
     reset(){clearHover();try{win().scrollTo(0,0)}catch(e){}},
     async tour(t){
       await t.move({x:1110,y:660},10);
-      await t.say('Real manufacturing footage, not stock.');
+      await t.say('Quiet competence, for engineers who already have options.');
       await t.sleep(2800);
       await t.say('A single red dot travels the page as you scroll.');
       await scrollTo(t,260,1600);await t.sleep(500);
