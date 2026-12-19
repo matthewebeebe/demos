@@ -90,9 +90,9 @@
       await t.sleep(1200);
       const grid=box('#team .team-grid'),team=box('#team');
       if(grid)await scrollTo(t,grid.top+grid.h/2-H/2+100,2400);else if(team)await scrollTo(t,team.top,2400);
-      /* the grid's hover mode starts once its centre is ~80px above the middle of the window; settle exactly there */
+      /* the grid's hover mode starts once its centre is ~55px above the middle of the window; settle exactly there */
       const g=doc().querySelector('#team .team-grid');
-      if(g){const r=g.getBoundingClientRect();await scrollTo(t,win().scrollY+(r.top+r.height/2)-(H/2-80),500)}
+      if(g){const r=g.getBoundingClientRect();await scrollTo(t,win().scrollY+(r.top+r.height/2)-(H/2-55),500)}
       await t.say('In the team section, the dot follows your cursor.');
       await t.sleep(900);
       const av=[...doc().querySelectorAll('#team .team-avatar-container')];
