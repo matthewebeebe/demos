@@ -55,7 +55,9 @@
     const d=doc(),el=d.elementFromPoint(x,y);
     clearHover();
     for(let e=el;e&&e!==d.documentElement;e=e.parentElement){e.classList.add('hx-hover');hovered.push(e)}
-    win().dispatchEvent(new (win().MouseEvent)('mousemove',{clientX:x,clientY:y,bubbles:true}));
+    const w=win();
+    w.dispatchEvent(new w.MouseEvent('mousemove',{clientX:x,clientY:y,bubbles:true}));
+    w.dispatchEvent(new w.Event('scroll'));
   };
 
   const ease=e=>e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2;
@@ -76,28 +78,29 @@
       await t.say('A single red dot travels the page as you scroll.');
       await scrollTo(t,260,1600);await t.sleep(500);
       const bp=box('#blueprint-section');
-      await scrollTo(t,bp?bp.top:800,2200);await t.sleep(1600);
+      await scrollTo(t,bp?bp.top:800,2200);
       await t.say('Engineering redlines mark each section, the way engineers flag a change.');
+      await t.sleep(1800);
       if(bp)await scrollTo(t,bp.top+Math.max(0,bp.h-H),3000);
-      await t.sleep(1400);
+      await t.sleep(1000);
       const df=box('#dataflow');
+      if(df)await scrollTo(t,df.top,1800);
       await t.say('The approach diagram builds as you scroll.');
-      if(df){await scrollTo(t,df.top,1800);await scrollTo(t,df.top+Math.max(0,df.h-H),5200)}
-      await t.sleep(1400);
-      const grid=box('#team .team-grid'),team=box('#team');
-      await t.say('In the team section, the dot follows your cursor.');
-      if(grid)await scrollTo(t,grid.top+grid.h/2-H/2,2400);else if(team)await scrollTo(t,team.top,2400);
+      if(df)await scrollTo(t,df.top+Math.max(0,df.h-H),5200);
       await t.sleep(1200);
+      const grid=box('#team .team-grid'),team=box('#team');
+      if(grid)await scrollTo(t,grid.top+grid.h/2-H/2,2400);else if(team)await scrollTo(t,team.top,2400);
+      await t.say('In the team section, the dot follows your cursor.');
+      await t.sleep(900);
       const av=[...doc().querySelectorAll('#team .team-avatar-container')];
-      for(const i of [0,Math.floor(av.length/2),av.length-1].filter((v,k,a)=>av[v]&&a.indexOf(v)===k)){
+      for(const i of [0,2,5].filter(v=>av[v])){
         await t.hover(centre(av[i]),1000,pointAt);
-        pointAt(centre(av[i]).x,centre(av[i]).y);
-        await t.sleep(1500);
+        await t.sleep(1600);
       }
       await t.move({x:1110,y:700},700);clearHover();
       const cta=box('#contact');
-      await t.say('Every line on the site came from interviews with the team.');
       if(cta)await scrollTo(t,cta.top,2200);
+      await t.say('Every line on the site came from interviews with the team.');
       await t.sleep(3000);
     }
   };
