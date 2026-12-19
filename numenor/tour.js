@@ -7,7 +7,7 @@
   const W=1280,H=800;
   const f=document.getElementById('site');
   const HIDE='#edit-toggle,#save-btn,#edit-banner,#toast,.team-editor-overlay,.logo-editor-overlay,.section-bg-btn,.section-bg-input{display:none!important}'
-    +'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}';
+    +'html{scrollbar-width:none;scroll-behavior:auto!important}html::-webkit-scrollbar{display:none}';
   /* frame the window straight away; the tour waits for the site */
   let ready,ok=false;const isReady=new Promise(r=>ready=r);
   const shell=DemoShell.start({
