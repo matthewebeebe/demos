@@ -65,7 +65,8 @@ html:hover .caph,html:focus-within .caph,:fullscreen .caph{opacity:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ?look=hero: an out-of-focus backdrop behind the phone, like a product shot */
 .hx-bokeh{display:none}
-.hx-hero .hx-bokeh{display:block;position:fixed;inset:-80px;z-index:0;pointer-events:none;filter:blur(46px);
+html.hx-hero{background:#6c7636 !important}
+.hx-hero .hx-bokeh{display:block;position:fixed;inset:-220px;z-index:0;pointer-events:none;filter:blur(46px);
   background:
     radial-gradient(38% 46% at 14% 22%, #cbd66b 0%, rgba(203,214,107,0) 70%),
     radial-gradient(30% 40% at 86% 18%, #e6e39a 0%, rgba(230,227,154,0) 70%),
