@@ -1,0 +1,3779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>Numenor — Red Dot Prototype</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0A0A0A;
+    --white: #F5F2EE;
+    --red: #BC2526;
+    --red-glow: rgba(188, 37, 38, 0.4);
+    --red-dim: rgba(188, 37, 38, 0.15);
+    --gray-800: #1A1A1A;
+    --gray-700: #2A2A2A;
+    --gray-600: #3A3A3A;
+    --gray-400: #888;
+    --gray-300: #AAA;
+    --font-display: 'Helvetica Neue', 'Arial', 'Inter', sans-serif;
+    --font-body: 'Inter', 'Helvetica Neue', sans-serif;
+  }
+
+  html { font-size: 16px; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ─── RED DOT ─── */
+  #red-dot {
+    position: fixed;
+    width: 28px;
+    height: 28px;
+    background: var(--red);
+    border-radius: 50%;
+    z-index: 1000;
+    pointer-events: none;
+    box-shadow: 0 0 20px var(--red-glow), 0 0 60px rgba(188,37,38,0.15);
+    transition: width 0.35s ease, height 0.35s ease, border-radius 0.3s ease, opacity 0.3s ease, background 0.3s ease, border 0.3s ease, box-shadow 0.3s ease;
+    transform: translate(-50%, -50%);
+  }
+
+  #red-dot.ring-mode {
+    background: transparent;
+    border: 2.5px solid var(--red);
+    box-shadow: 0 0 16px var(--red-glow), 0 0 40px rgba(188,37,38,0.12);
+  }
+
+  #red-dot.pulse {
+    animation: dotBlink 2s ease-in-out infinite;
+  }
+
+  @keyframes dotBlink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 20px var(--red-glow), 0 0 60px rgba(188,37,38,0.15); }
+    40% { opacity: 1; box-shadow: 0 0 20px var(--red-glow), 0 0 60px rgba(188,37,38,0.15); }
+    50% { opacity: 0.3; box-shadow: 0 0 8px rgba(188,37,38,0.2), 0 0 20px rgba(188,37,38,0.05); }
+    60% { opacity: 1; box-shadow: 0 0 20px var(--red-glow), 0 0 60px rgba(188,37,38,0.15); }
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 32px max(48px, calc((100vw - 1200px) / 2 + 48px));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    min-height: 80px;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--gray-300);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 100px 48px 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Hero video background — scrolls with content */
+  .hero-video-wrap {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100vw;
+    height: 100%;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .hero-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(1.2) brightness(0.45);
+  }
+  .hero-video-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(10,10,10,0.3) 0%,
+      rgba(10,10,10,0.15) 40%,
+      rgba(10,10,10,0.6) 85%,
+      rgba(10,10,10,1) 100%
+    );
+  }
+
+  .hero > *:not(.hero-video-wrap):not(.section-bg-overlay):not(.section-bg-btn):not(.section-bg-input) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-label::before {
+    content: '';
+    display: inline-block;
+    width: 32px;
+    height: 1px;
+    background: var(--red);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+    max-width: 800px;
+  }
+
+  .hero-sub {
+    font-size: 20px;
+    line-height: 1.6;
+    color: var(--gray-300);
+    max-width: 600px;
+  }
+  .hero-sub strong { color: var(--white); font-weight: 500; }
+
+  /* Glitch / scramble effect on "Hallucination" */
+  .glitch-word {
+    display: inline;
+    position: relative;
+  }
+  .glitch-word.glitching {
+    animation: glitch-shake 0.12s steps(1) infinite;
+  }
+  @keyframes glitch-shake {
+    0%   { transform: translate(0, 0); }
+    33%  { transform: translate(-0.4px, 0.2px); }
+    66%  { transform: translate(0.4px, -0.2px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  .industry-strip {
+    display: flex;
+    gap: 24px;
+    margin-top: 48px;
+    flex-wrap: wrap;
+  }
+
+  .industry-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    padding: 8px 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 120px 48px;
+    position: relative;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+  }
+
+  .section-body {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--gray-300);
+    max-width: 640px;
+  }
+  .section-body strong { color: var(--white); font-weight: 500; }
+
+  .redline-divider {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 1px;
+    position: relative;
+    padding: 0 48px;
+  }
+  .redline-divider::after {
+    content: '';
+    position: absolute;
+    left: 48px; right: 48px; top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--red) 0%, var(--red) 30%, rgba(255,255,255,0.06) 30%);
+  }
+
+  /* ─── REDLINE UNDERLINE EFFECT ─── */
+  /* Uses text-decoration so underlines follow each wrapped line */
+  .redline-underline {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .redline-underline.active {
+    text-decoration-color: var(--red);
+  }
+
+  /* Section headings: red text instead of underline when dot is nearby */
+  #rl-blueprint,
+  #rl-dataflow,
+  #rl-team {
+    text-decoration: none;
+    transition: color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #rl-blueprint.active,
+  #rl-dataflow.active,
+  #rl-team.active {
+    color: var(--red);
+  }
+
+  /* Hero underline: drawn by the red dot using hand-drawn SVG
+     TO REVERT: delete this block and uncomment the ORIGINAL block below */
+  #rl-hero {
+    text-decoration: none;
+    position: relative;
+    --draw-pct: 0;
+  }
+  .hero-underline-svg {
+    position: absolute;
+    left: 0;
+    bottom: -30px;
+    width: 100%;
+    height: 40px;
+    pointer-events: none;
+  }
+  .hero-underline-svg path {
+    fill: var(--red);
+    clip-path: inset(0 calc(100% - var(--draw-pct, 0) * 100%) 0 0);
+  }
+  #rl-hero.active .hero-underline-svg path {
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* ── ORIGINAL FLAT UNDERLINE (uncomment to revert) ──
+  #rl-hero {
+    text-decoration: none;
+    position: relative;
+    --draw-pct: 0%;
+  }
+  #rl-hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    height: 3px;
+    width: var(--draw-pct);
+    background: var(--red);
+  }
+  #rl-hero.active {
+    text-decoration: none;
+  }
+  #rl-hero.active::after {
+    width: 100%;
+  }
+  ── END ORIGINAL */
+
+  /* ─── BLUEPRINT SECTION ─── */
+  #blueprint-section {
+    padding-bottom: 80px;
+  }
+
+  .blueprint-container {
+    margin-top: 64px;
+    position: relative;
+  }
+
+  .blueprint-canvas {
+    width: 100%;
+    height: 500px;
+    background: var(--gray-800);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 4px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Grid overlay */
+  .blueprint-canvas::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .blueprint-canvas::after {
+    content: 'ASSEMBLY — DWG-4471-REV.C';
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    opacity: 0.6;
+  }
+
+  /* Real technical drawing image (Layer 1) */
+  .blueprint-drawing-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: invert(1);
+    opacity: 0.25;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Shared layer styles for Layers 2 & 3 */
+  .blueprint-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+
+  /* Changed part (Layer 2) — stays visible when rest of drawing fades */
+  .blueprint-part-img {
+    filter: invert(1);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Change highlights (Layer 3) — red elements, revealed top-down via clip-path */
+  .blueprint-highlights-img {
+    opacity: 0.85;
+    clip-path: inset(0 0 100% 0);  /* fully clipped = hidden */
+    transition: clip-path 0.1s linear;
+  }
+
+  /* Databases (Layer 3) — white icons on dark bg, dimmed slightly */
+  .blueprint-databases-img {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  /* Red glow border on container when animation triggers */
+  .blueprint-canvas.glow-active {
+    border-color: rgba(188, 37, 38, 0.4);
+    box-shadow: 0 0 30px rgba(188, 37, 38, 0.15), inset 0 0 30px rgba(188, 37, 38, 0.05);
+  }
+
+  /* SVG diagram inside blueprint (original, kept for reference) */
+  .blueprint-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bp-line {
+    stroke: rgba(255,255,255,0.12);
+    stroke-width: 1.5;
+    fill: none;
+  }
+
+  .bp-component {
+    fill: none;
+    stroke: rgba(255,255,255,0.15);
+    stroke-width: 1.5;
+  }
+
+  .bp-component-fill {
+    fill: rgba(255,255,255,0.03);
+    stroke: rgba(255,255,255,0.15);
+    stroke-width: 1.5;
+  }
+
+  .bp-text {
+    font-family: var(--font-body);
+    font-size: 9px;
+    fill: var(--gray-400);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* Redline highlight circle */
+  .redline-highlight {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 2.5;
+    stroke-dasharray: 8 4;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    filter: drop-shadow(0 0 8px rgba(188,37,38,0.5));
+  }
+
+  .redline-highlight.active {
+    opacity: 1;
+    animation: redlineRotate 8s linear infinite;
+  }
+
+  @keyframes redlineRotate {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: -48; }
+  }
+
+  /* Redline callout */
+  .redline-callout {
+    opacity: 0;
+    transition: opacity 0.5s ease 0.3s;
+  }
+  .redline-callout.active { opacity: 1; }
+
+  .callout-line {
+    stroke: var(--red);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+
+  .callout-box {
+    fill: rgba(188,37,38,0.1);
+    stroke: var(--red);
+    stroke-width: 1;
+  }
+
+  .callout-text {
+    font-family: var(--font-body);
+    font-size: 10px;
+    fill: var(--red);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  /* ─── DATA FLOW SECTION ─── */
+  .dataflow-section {
+    background: var(--gray-800);
+    border-top: 1px solid rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  #team {
+    padding-top: 60px;
+  }
+
+  .dataflow-section section { padding: 120px 48px; }
+
+  .dataflow-canvas {
+    width: 100%;
+    height: 400px;
+    position: relative;
+    margin-top: 64px;
+  }
+
+  .dataflow-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* DB nodes */
+  .db-node {
+    transition: opacity 0.3s ease;
+  }
+
+  .db-node-bg {
+    fill: var(--gray-700);
+    stroke: rgba(255,255,255,0.08);
+    stroke-width: 1.5;
+    rx: 6;
+    transition: stroke 0.4s ease, fill 0.4s ease;
+  }
+
+  .db-node.lit .db-node-bg {
+    stroke: var(--red);
+    fill: rgba(188,37,38,0.08);
+    filter: drop-shadow(0 0 12px rgba(188,37,38,0.3));
+  }
+
+  .db-node-icon {
+    fill: none;
+    stroke: var(--gray-400);
+    stroke-width: 1.5;
+    transition: stroke 0.4s ease;
+  }
+
+  .db-node.lit .db-node-icon {
+    stroke: var(--red);
+  }
+
+  .db-node-label {
+    font-family: var(--font-body);
+    font-size: 10px;
+    fill: var(--gray-400);
+    text-anchor: middle;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: fill 0.4s ease;
+  }
+
+  .db-node.lit .db-node-label {
+    fill: var(--white);
+  }
+
+  /* Flow lines */
+  .flow-path {
+    fill: none;
+    stroke: rgba(255,255,255,0.06);
+    stroke-width: 1.5;
+    transition: stroke 0.4s ease;
+  }
+
+  .flow-path.lit {
+    stroke: var(--red);
+    filter: drop-shadow(0 0 4px rgba(188,37,38,0.3));
+  }
+
+  .flow-particle {
+    fill: var(--red);
+    opacity: 0;
+    r: 3;
+  }
+
+  .flow-particle.active {
+    opacity: 1;
+  }
+
+  /* ─── TEAM SECTION ─── */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-top: 64px;
+  }
+
+  .team-member {
+    background: var(--gray-800);
+    padding: 32px 24px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.04);
+    transition: border-color 0.3s ease, background 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .team-member.revealed {
+    border-color: rgba(188,37,38,0.3);
+    background: rgba(188,37,38,0.04);
+  }
+
+  /* Full grid highlight — red border around the whole grid */
+  .team-grid.highlighted {
+    outline: 2px solid var(--red);
+    outline-offset: 4px;
+    box-shadow: 0 0 40px rgba(188,37,38,0.12), 0 0 80px rgba(188,37,38,0.06);
+    border-radius: 2px;
+  }
+
+  /* Avatar hover ring in team-active mode */
+  .team-grid.interactive .team-member {
+    cursor: pointer;
+    overflow: visible; /* allow ring to show outside card */
+  }
+
+  .team-grid.interactive .team-member:hover .team-avatar-container {
+    box-shadow: 0 0 0 3px var(--red), 0 0 20px rgba(188,37,38,0.35);
+    overflow: visible;
+  }
+
+  .team-grid.interactive .team-member:hover {
+    border-color: rgba(188,37,38,0.4);
+    background: rgba(188,37,38,0.06);
+  }
+
+  .team-avatar-container {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    position: relative;
+    overflow: hidden;
+    transition: outline-color 0.2s ease, box-shadow 0.3s ease;
+  }
+
+  .team-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--gray-400);
+    font-family: var(--font-display);
+    font-weight: 700;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+  }
+
+  .team-avatar.professional {
+    background: var(--gray-700);
+  }
+
+  .team-avatar.fun {
+    opacity: 0;
+    transform: scale(0.8) rotateY(90deg);
+  }
+
+  .team-member.revealed .team-avatar.professional {
+    opacity: 0;
+    transform: scale(0.8) rotateY(-90deg);
+  }
+
+  .team-member.revealed .team-avatar.fun {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+  }
+
+  .team-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .team-title {
+    font-size: 12px;
+    color: var(--gray-400);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+  }
+
+  .team-member.revealed .team-title {
+    color: var(--red);
+  }
+
+  .fun-title {
+    display: none;
+    font-size: 11px;
+    color: var(--red);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .team-member.revealed .fun-title { display: block; }
+
+  /* ─── CTA ─── */
+  .cta-section {
+    text-align: center;
+    padding: 160px 48px;
+    transition: background 0.6s ease;
+    position: relative;
+    max-width: 100%;
+  }
+
+  .cta-section.red-bg {
+    background: var(--red);
+  }
+
+  .cta-section.red-bg .section-label { color: rgba(255,255,255,0.6); }
+  .cta-section.red-bg h2 { color: var(--white); }
+  .cta-section.red-bg .section-body { color: rgba(255,255,255,0.85); }
+  .cta-section.red-bg .section-body strong { color: var(--white); }
+  .cta-section.red-bg .cta-btn { background: var(--black); color: var(--white); }
+  .cta-section.red-bg .cta-btn:hover { background: var(--white); color: var(--black); }
+
+  .cta-section h2 {
+    max-width: 600px;
+    margin: 0 auto 16px;
+  }
+
+  .cta-section .section-body {
+    max-width: 500px;
+    margin: 0 auto 48px;
+    text-align: center;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 40px;
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .cta-btn:hover {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  .cta-btn svg { width: 16px; height: 16px; transition: transform 0.2s; }
+  .cta-btn:hover svg { transform: translateX(4px); }
+
+  /* ─── FOOTER ─── */
+  .footer-wrap {
+    position: relative;
+    overflow: hidden;
+  }
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.04);
+    padding: 48px;
+    padding-bottom: 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-mountains {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: contrast(0) brightness(0.35);
+    pointer-events: none;
+  }
+
+  .footer-mark {
+    display: flex;
+    align-items: center;
+  }
+  .footer-mark img {
+    height: 22px;
+    filter: contrast(0) brightness(0.55);
+  }
+
+  .footer-links { display: flex; gap: 24px; list-style: none; }
+  .footer-links a {
+    color: var(--gray-400);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--white); }
+
+  /* ─── SCROLL HINT ─── */
+  .scroll-hint {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 99;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+  }
+
+  .scroll-hint.hidden { opacity: 0; pointer-events: none; }
+
+  .scroll-hint span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+  }
+
+  .scroll-arrow {
+    width: 20px;
+    height: 20px;
+    border-right: 2px solid var(--red);
+    border-bottom: 2px solid var(--red);
+    transform: rotate(45deg);
+    animation: scrollBounce 1.5s ease-in-out infinite;
+  }
+
+  @keyframes scrollBounce {
+    0%, 100% { transform: rotate(45deg) translateY(0); }
+    50% { transform: rotate(45deg) translateY(6px); }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 140px 24px 80px; }
+    section { padding: 80px 24px; }
+    .ap-text-block { padding: 0 24px; }
+    .team-grid { grid-template-columns: repeat(2, 1fr); }
+    .cta-section { padding: 100px 24px; }
+    footer { padding: 32px 24px; flex-direction: column; gap: 24px; }
+
+    /* Headline typography: scale down so long words fit, and hard-break
+       anything that still would overflow (e.g. "Hallucination" at 302px). */
+    h1 {
+      font-size: clamp(34px, 10vw, 56px);
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      hyphens: auto;
+    }
+    h2 {
+      font-size: clamp(28px, 8vw, 44px);
+      overflow-wrap: break-word;
+    }
+    .hero-sub { font-size: 16px; }
+    .industry-strip { flex-wrap: wrap; gap: 8px; }
+
+    /* AI on Rails — desktop uses fixed widths (480 + 580 with -120
+       overlap = ~940px total visual width) that blow out the mobile
+       viewport. Instead of hiding the session frame, zoom the whole
+       row down so both screens remain visible at a legible size.
+       The actual zoom value is set by JS on page load and resize
+       via the --illust-scale custom property. */
+    .dataflow-section section { padding: 80px 24px; }
+    /* Use #ids to beat the desktop .approach-illust-layout rule
+       that's defined further down in source order. */
+    #ap-layout {
+      min-height: 0;
+      padding: 20px 0 40px;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    #ap-sticky {
+      position: static;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .ap-illust-row {
+      zoom: var(--illust-scale, 0.37);
+    }
+    /* Extra safety: clip the monitor column so filler bars that
+       escape the wrapper's translateX(-50px) can't leak out left. */
+    .ap-monitor-col {
+      overflow: hidden;
+    }
+
+    /* Blueprint canvas is also fixed-width on desktop; constrain it. */
+    .blueprint-canvas,
+    .blueprint-container {
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    /* Hero underline: on mobile the #rl-hero element is narrower than
+       the SVG's natural aspect (676:152 ≈ 4.45:1), so a fixed 40px
+       height combined with preserveAspectRatio="none" squashes the
+       hand-drawn squiggle horizontally. Drop the fixed height and let
+       it scale from width via aspect-ratio — that way x-scale == y-scale
+       and the path keeps its natural shape. Anchor via top so the taller
+       SVG extends downward below the text rather than overlapping it. */
+    .hero-underline-svg {
+      height: auto;
+      aspect-ratio: 676 / 152;
+      bottom: auto;
+      top: calc(100% - 14px);
+    }
+    /* Bump h1 margin-bottom so the now-taller proportional SVG has
+       clearance before the paragraph starts. */
+    .hero h1 { margin-bottom: 52px; }
+  }
+
+  /* ═══════════════════════════════════════
+     EDIT MODE
+     ═══════════════════════════════════════ */
+
+  /* Toggle button — edit mode disabled */
+  #edit-toggle, #save-btn, #edit-banner { display: none !important; }
+  #edit-toggle {
+    position: fixed;
+    top: 24px;
+    right: 200px;
+    z-index: 200;
+    padding: 8px 20px;
+    background: transparent;
+    color: var(--gray-300);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.3s ease, background 0.2s, border-color 0.2s, color 0.2s;
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #edit-toggle.revealed {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #edit-toggle:hover {
+    border-color: var(--red);
+    color: var(--white);
+  }
+
+  #edit-toggle.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: var(--white);
+  }
+
+  /* Save button */
+  #save-btn {
+    position: fixed;
+    top: 24px;
+    right: 320px;
+    z-index: 200;
+    padding: 8px 20px;
+    background: transparent;
+    color: var(--gray-300);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(8px);
+    display: none;
+  }
+
+  #save-btn:hover {
+    border-color: #4CAF50;
+    color: #4CAF50;
+  }
+
+  body.edit-mode #save-btn { display: block; }
+
+  /* Edit mode indicator */
+  #edit-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    padding: 10px 24px;
+    background: rgba(188,37,38,0.95);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: center;
+    display: none;
+    backdrop-filter: blur(8px);
+  }
+
+  body.edit-mode #edit-banner { display: block; }
+
+  /* Editable elements get a subtle outline */
+  body.edit-mode [data-editable] {
+    outline: 1px dashed rgba(188,37,38,0.4);
+    outline-offset: 4px;
+    cursor: text;
+    position: relative;
+    min-height: 1em;
+    transition: outline-color 0.2s;
+  }
+
+  body.edit-mode [data-editable]:hover {
+    outline-color: var(--red);
+  }
+
+  body.edit-mode [data-editable]:focus {
+    outline: 2px solid var(--red);
+    outline-offset: 4px;
+  }
+
+  /* Logo area in edit mode */
+  body.edit-mode .logo {
+    outline: 1px dashed rgba(188,37,38,0.4);
+    outline-offset: 4px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  body.edit-mode .logo:hover {
+    outline-color: var(--red);
+  }
+
+  .logo-img {
+    height: 36px;
+    display: none;
+    vertical-align: middle;
+  }
+
+  .logo.has-image .logo-text { display: none; }
+  .logo.has-image .logo-img { display: inline-block; }
+
+  /* Team member edit overlay */
+  body.edit-mode .team-member {
+    cursor: pointer;
+  }
+
+  body.edit-mode .team-member::after {
+    content: 'CLICK TO EDIT';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--red);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  body.edit-mode .team-member:hover::after {
+    opacity: 1;
+  }
+
+  /* Team editor modal */
+  .team-editor-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .team-editor-overlay.visible {
+    display: flex;
+  }
+
+  .team-editor {
+    background: var(--gray-800);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 32px;
+    width: 380px;
+    max-width: 90vw;
+  }
+
+  .team-editor h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+
+  .team-editor label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 6px;
+    margin-top: 16px;
+  }
+
+  .team-editor label:first-of-type { margin-top: 0; }
+
+  .team-editor input,
+  .team-editor select {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--gray-700);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .team-editor input:focus {
+    border-color: var(--red);
+  }
+
+  .team-editor .photo-upload-area {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px dashed rgba(255,255,255,0.15);
+    border-radius: 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .team-editor .photo-upload-area:hover {
+    border-color: var(--red);
+  }
+
+  .team-editor .photo-upload-area p {
+    font-size: 12px;
+    color: var(--gray-400);
+    margin-bottom: 4px;
+  }
+
+  .team-editor .photo-upload-area .hint {
+    font-size: 10px;
+    color: var(--gray-400);
+    opacity: 0.6;
+  }
+
+  .team-editor-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .team-editor-actions button {
+    flex: 1;
+    padding: 10px;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .team-editor-actions .btn-save {
+    background: var(--red);
+    color: var(--white);
+    border-color: var(--red);
+  }
+
+  .team-editor-actions .btn-save:hover {
+    background: #d94040;
+  }
+
+  .team-editor-actions .btn-cancel {
+    background: transparent;
+    color: var(--gray-300);
+  }
+
+  .team-editor-actions .btn-cancel:hover {
+    color: var(--white);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  /* Logo upload modal */
+  .logo-editor-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-editor-overlay.visible {
+    display: flex;
+  }
+
+  .logo-editor {
+    background: var(--gray-800);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 32px;
+    width: 420px;
+    max-width: 90vw;
+  }
+
+  .logo-editor h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .logo-editor .subtitle {
+    font-size: 13px;
+    color: var(--gray-400);
+    margin-bottom: 24px;
+  }
+
+  .logo-drop-zone {
+    padding: 40px 24px;
+    border: 2px dashed rgba(255,255,255,0.12);
+    border-radius: 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-bottom: 16px;
+  }
+
+  .logo-drop-zone:hover,
+  .logo-drop-zone.dragover {
+    border-color: var(--red);
+    background: rgba(188,37,38,0.05);
+  }
+
+  .logo-drop-zone p {
+    font-size: 13px;
+    color: var(--gray-300);
+  }
+
+  .logo-drop-zone .hint {
+    font-size: 11px;
+    color: var(--gray-400);
+    opacity: 0.6;
+    margin-top: 8px;
+    display: block;
+  }
+
+  .logo-preview {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--black);
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+
+  .logo-preview.has-img { display: flex; }
+
+  .logo-preview img {
+    max-height: 48px;
+    max-width: 100%;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    padding: 12px 24px;
+    background: #2d7a3a;
+    color: var(--white);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 500;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+
+  .toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ─── SECTION BACKGROUND IMAGES ─── */
+  .section-bg {
+    position: relative;
+  }
+
+  .section-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .section-bg.has-bg .section-bg-overlay {
+    opacity: 0.15;
+  }
+
+  .section-bg > *:not(.section-bg-overlay):not(.hero-video-wrap) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Section BG upload button (edit mode only) */
+  .section-bg-btn {
+    display: none;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+    padding: 6px 14px;
+    background: rgba(10,10,10,0.85);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    color: var(--gray-300);
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .section-bg-btn:hover {
+    border-color: var(--red);
+    color: var(--white);
+  }
+
+  body.edit-mode .section-bg-btn {
+    display: block;
+  }
+
+  /* Hidden file inputs for section backgrounds */
+  .section-bg-input {
+    display: none;
+  }
+
+  /* ═══ APPROACH ILLUSTRATION ═══ */
+  .approach-illust-layout {
+    min-height: 140vh;
+    position: relative;
+    padding-top: 20px;
+    padding-bottom: 60px;
+  }
+
+  .approach-illust-sticky {
+    position: sticky;
+    top: 120px; /* clear the fixed nav with more breathing room */
+    max-width: 1200px;
+    margin: 0 auto;
+    z-index: 10;
+  }
+
+  .ap-text-block {
+    margin-bottom: 30px;
+    padding: 0 48px;
+  }
+
+  .ap-illust-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0;
+    justify-content: center;
+  }
+
+  .ap-monitor-col {
+    flex: 0 0 480px;
+    position: relative;
+  }
+
+  .ap-illustration-wrapper {
+    position: relative;
+    width: 480px;
+    aspect-ratio: 1674 / 1339;
+    /* Clip the ap-screen-ui layer so the left-anchored filler bars
+       (which get pushed past the monitor's left edge by the parent
+       translateX(-50px)) don't show as "ghost text" outside the
+       monitor frame. */
+    overflow: hidden;
+  }
+
+  .ap-screen-img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    filter: invert(1); opacity: 0.35;
+    pointer-events: none; user-select: none;
+  }
+
+  .ap-screen-ui {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    bottom: 32%;
+    z-index: 5;
+    transform: translateX(-50px);
+  }
+
+  .ap-ui-box {
+    position: absolute;
+    top: 8%; right: 8%; width: 38%;
+  }
+
+  .ap-ui-box-label {
+    width: 35%; height: 4px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 2px; margin-bottom: 4px;
+  }
+
+  .ap-ui-box-field {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px; padding: 7px 10px;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .ap-ui-box-field.open {
+    border-color: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.07);
+  }
+  .ap-ui-box-field.selected { border-color: rgba(255,255,255,0.15); }
+
+  .ap-ui-box-bar {
+    height: 4px; border-radius: 2px;
+    background: rgba(255,255,255,0.12);
+    transition: background 0.3s, width 0.3s;
+  }
+  .ap-ui-box-bar.placeholder { width: 55%; }
+  .ap-ui-box-bar.filled { width: 70%; background: rgba(255,255,255,0.3); }
+
+  .ap-ui-box-arrow {
+    width: 0; height: 0;
+    border-left: 3px solid transparent; border-right: 3px solid transparent;
+    border-top: 4px solid rgba(255,255,255,0.15);
+    transition: transform 0.2s;
+  }
+  .ap-ui-box-field.open .ap-ui-box-arrow { transform: rotate(180deg); }
+
+  .ap-ui-dropdown {
+    position: absolute; top: 100%; left: 0; right: 0;
+    margin-top: 2px;
+    background: rgba(25,25,25,0.95);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; z-index: 10; overflow: hidden;
+    max-height: 0; opacity: 0;
+    transition: max-height 0.25s ease, opacity 0.2s;
+  }
+  .ap-ui-dropdown.open { max-height: 100px; opacity: 1; }
+
+  .ap-ui-dd-item {
+    display: flex; align-items: center;
+    padding: 5px 10px; gap: 6px;
+    transition: background 0.15s;
+  }
+  .ap-ui-dd-item.hovered { background: rgba(255,255,255,0.06); }
+  .ap-ui-dd-item.selected { background: rgba(188,37,38,0.12); }
+
+  .ap-ui-dd-bar {
+    height: 3px; border-radius: 2px;
+    background: rgba(255,255,255,0.1);
+  }
+  .ap-ui-dd-item.hovered .ap-ui-dd-bar,
+  .ap-ui-dd-item.selected .ap-ui-dd-bar { background: rgba(255,255,255,0.25); }
+
+  .ap-ui-toggle-row {
+    position: absolute; top: 42%; right: 10%; width: 35%;
+    display: flex; align-items: center; gap: 8px; padding: 3px 0;
+  }
+  .ap-ui-toggle-bar {
+    height: 4px; width: 40%; border-radius: 2px;
+    background: rgba(255,255,255,0.1);
+  }
+  .ap-ui-toggle {
+    width: 26px; height: 13px; border-radius: 7px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .ap-ui-toggle.active {
+    background: rgba(188,37,38,0.3);
+    border-color: rgba(188,37,38,0.45);
+  }
+  .ap-ui-toggle-knob {
+    position: absolute; top: 1px; left: 1px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), background 0.3s;
+  }
+  .ap-ui-toggle.active .ap-ui-toggle-knob {
+    transform: translateX(13px);
+    background: rgba(255,255,255,0.75);
+  }
+
+  .ap-ui-btn {
+    position: absolute; bottom: 8%; right: 10%;
+    padding: 5px 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px;
+    background: rgba(255,255,255,0.04);
+    transition: background 0.2s, border-color 0.2s, transform 0.12s;
+  }
+  .ap-ui-btn-bar {
+    height: 4px; width: 40px; border-radius: 2px;
+    background: rgba(255,255,255,0.12);
+    transition: background 0.2s;
+  }
+  .ap-ui-btn.pressed {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.2);
+    transform: scale(0.95);
+  }
+  .ap-ui-btn.pressed .ap-ui-btn-bar { background: rgba(255,255,255,0.35); }
+
+  .ap-ui-filler {
+    position: absolute;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .ap-ui-filler-bar {
+    height: 3px; border-radius: 2px;
+    background: rgba(255,255,255,0.07);
+  }
+
+  .ap-cursor-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform: translateX(-50px);
+    z-index: 18;
+  }
+
+  .ap-auto-cursor {
+    position: absolute; width: 22px; height: 22px;
+    pointer-events: none; filter: invert(1);
+    opacity: 0; z-index: 20; transition: opacity 0.4s;
+  }
+  .ap-auto-cursor.visible { opacity: 0.9; }
+
+  .ap-click-flash {
+    position: absolute; width: 14px; height: 14px;
+    border-radius: 50%; background: rgba(255,255,255,0.3);
+    pointer-events: none; opacity: 0; z-index: 19;
+    transform: translate(-50%,-50%) scale(0.5);
+  }
+  .ap-click-flash.flash {
+    animation: apClickFlash 0.3s ease-out forwards;
+  }
+  @keyframes apClickFlash {
+    0%   { opacity: 0.5; transform: translate(-50%,-50%) scale(0.5); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(2.5); }
+  }
+
+  .ap-dot-col {
+    flex: 0 0 580px;
+    position: relative;
+    aspect-ratio: 1674 / 1339;
+    align-self: flex-start;
+    background: rgba(20, 20, 20, 0.55);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-left: -120px;
+    margin-top: 50px;
+    z-index: 20;
+    backdrop-filter: blur(1px);
+  }
+
+  /* Grid overlay — matches blueprint canvas treatment */
+  .ap-dot-col::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+
+  /* Corner label */
+  .ap-dot-col::after {
+    content: 'SESSION 4471-A';
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .ap-red-dot {
+    position: absolute;
+    width: 16px; height: 16px;
+    background: #BC2526;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 18;
+    box-shadow: 0 0 14px rgba(188,37,38,0.5);
+    transform: translate(-50%, -50%);
+    transition: opacity 0.4s,
+                width 0.35s cubic-bezier(0.34,1.56,0.64,1),
+                height 0.35s cubic-bezier(0.34,1.56,0.64,1),
+                background 0.25s,
+                box-shadow 0.25s;
+  }
+  .ap-red-dot.visible { opacity: 1; }
+  .ap-red-dot.pulse { width: 26px; height: 26px; }
+  .ap-red-dot.confirmed {
+    background: #219653;
+    box-shadow: none;
+  }
+
+  .ap-dot-ring {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid #219653;
+    pointer-events: none; opacity: 0; z-index: 17;
+    transform: translate(-50%, -50%);
+  }
+  .ap-dot-ring.fire { animation: apRingPulse 0.5s ease-out forwards; }
+  @keyframes apRingPulse {
+    0%   { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+    100% { transform: translate(-50%,-50%) scale(3.5); opacity: 0; }
+  }
+
+  .ap-green-check {
+    position: absolute;
+    width: 120px; height: 120px;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 16;
+    transform: translate(-50%,-50%) scale(0);
+    filter: none;
+  }
+  .ap-green-check.appear {
+    visibility: visible;
+    animation: apCheckGrow 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  }
+  @keyframes apCheckGrow {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(0); }
+    25%  { opacity: 1; transform: translate(-50%,-50%) scale(0.15); }
+    65%  { transform: translate(-50%,-50%) scale(1.1); }
+    100% { opacity: 0.9; transform: translate(-50%,-50%) scale(1); }
+  }
+
+  .ap-green-check.drift {
+    transition: left 1.1s cubic-bezier(0.25,0.46,0.45,0.94),
+                top 1.1s cubic-bezier(0.25,0.46,0.45,0.94),
+                opacity 1.1s ease-out;
+    opacity: 0.35;
+  }
+
+  .ap-green-check.float {
+    animation: apSubtleFloat 4s ease-in-out infinite alternate;
+  }
+  @keyframes apSubtleFloat {
+    0%   { transform: translate(-50%,-50%) scale(1) translateY(0); }
+    100% { transform: translate(-50%,-50%) scale(1) translateY(-4px); }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ─── EDIT MODE UI ─── -->
+<button id="edit-toggle">Edit</button>
+<button id="save-btn">Save HTML</button>
+<div id="edit-banner">EDIT MODE — Click any text to edit. Click team members to customize. Click the logo to upload yours. Hover sections for background image upload.</div>
+
+<!-- ─── TEAM EDITOR MODAL ─── -->
+<div class="team-editor-overlay" id="team-editor-overlay">
+  <div class="team-editor">
+    <h3>Edit Team Member</h3>
+    <label>Name</label>
+    <input type="text" id="te-name" placeholder="Josh">
+    <label>Professional Initial</label>
+    <input type="text" id="te-initial" placeholder="J" maxlength="2">
+    <label>Fun Emoji</label>
+    <input type="text" id="te-emoji" placeholder="🧙‍♂️">
+    <label>Fun Title</label>
+    <input type="text" id="te-fun-title" placeholder="Gandalf of Git">
+    <label>Professional Photo (optional)</label>
+    <div class="photo-upload-area" id="te-photo-upload">
+      <p>Drop image or click to upload</p>
+      <span class="hint">Circular crop, 160×160 recommended</span>
+      <input type="file" accept="image/*" id="te-photo-input" style="display:none;">
+    </div>
+    <label>Fun Photo (optional — replaces emoji)</label>
+    <div class="photo-upload-area" id="te-fun-photo-upload">
+      <p>Drop image or click to upload</p>
+      <span class="hint">The "revealed" image when the dot visits</span>
+      <input type="file" accept="image/*" id="te-fun-photo-input" style="display:none;">
+    </div>
+    <div class="team-editor-actions">
+      <button class="btn-cancel" id="te-cancel">Cancel</button>
+      <button class="btn-save" id="te-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── LOGO EDITOR MODAL ─── -->
+<div class="logo-editor-overlay" id="logo-editor-overlay">
+  <div class="logo-editor">
+    <h3>Upload Logo</h3>
+    <p class="subtitle">Replaces the text wordmark in the nav and footer. SVG or PNG recommended.</p>
+    <div class="logo-preview" id="logo-preview">
+      <img id="logo-preview-img" src="" alt="Logo preview">
+    </div>
+    <div class="logo-drop-zone" id="logo-drop-zone">
+      <p>Drop logo file here or click to browse</p>
+      <span class="hint">SVG, PNG, or JPG — will be displayed at ~28px height</span>
+      <input type="file" accept="image/*,.svg" id="logo-file-input" style="display:none;">
+    </div>
+    <div class="team-editor-actions">
+      <button class="btn-cancel" id="logo-cancel">Cancel</button>
+      <button class="btn-save" id="logo-apply">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div class="toast" id="toast"></div>
+
+<!-- ─── THE RED DOT ─── -->
+<div id="red-dot" class="pulse"></div>
+
+<!-- ─── SCROLL HINT ─── -->
+<div class="scroll-hint" id="scroll-hint">
+  <span>Scroll to explore</span>
+  <div class="scroll-arrow"></div>
+</div>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="logo has-image" id="nav-logo">
+    <span class="logo-text">NUMENOR<span style="color:var(--red);">.</span></span>
+    <img class="logo-img" id="nav-logo-img" src="numenor%20logo%20red%201%20on%20blk.svg" alt="Numenor">
+  </div>
+  <ul class="nav-links">
+    <li><a href="#blueprint-section">What We Do</a></li>
+    <li><a href="#dataflow">Approach</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─── -->
+<div class="hero section-bg" id="hero" data-section="hero">
+  <div class="hero-video-wrap">
+    <video autoplay muted loop playsinline>
+      <source src="hero_bg_welding.webm" type="video/webm">
+    </video>
+  </div>
+  <div class="section-bg-overlay"></div>
+  <button class="section-bg-btn" onclick="triggerBgUpload('hero')">Background Image</button>
+  <input type="file" class="section-bg-input" id="bg-input-hero" accept="image/*" data-section="hero">
+  <h1 data-editable="hero-h1"><span class="glitch-word" data-original="Hallucination">Hallucination</span> is <span class="redline-underline" id="rl-hero">not&nbsp;an&nbsp;option.<svg class="hero-underline-svg" viewBox="0 0 676 152" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.93999 74.6931L2.54649 63.5865L8.54008 51.8743C11.1404 50.837 12.7386 46.9114 15.5514 46.3143L21.147 45.1174C22.6543 44.2956 23.5879 44.0661 25.2145 43.7166L31.5067 42.3598L36.6404 42.4275C41.6347 47.0705 44.0328 40.0829 47.7414 45.9986C48.7108 47.539 49.5329 49.1568 50.5752 50.5529C53.2519 54.1499 53.0632 58.8313 50.9647 62.6228C50.5949 63.2931 51.3403 64.9845 52.1443 64.9745C57.7302 64.9212 54.8097 64.4549 61.2548 64.6775C62.6058 64.7254 63.8325 64.7022 65.174 64.6288L79.4505 63.8L87.337 63.4962L93.3395 62.9272L99.7736 62.5866L105.716 62.1328L113.237 61.526L121.699 60.8409L130.019 60.0631L139.056 59.9102L154.631 58.4721L161.109 57.6335L167.112 57.2854L178.85 57.2483L195.586 55.7311C197.104 55.5929 198.466 55.7422 200.293 55.5105L208.982 54.4136C210.412 54.2377 211.557 54.2374 213.098 54.0611L221.424 53.093C223.807 52.8197 225.938 53.1266 228.243 52.8264L235.494 51.8747C237.027 51.6775 239.015 51.6708 240.364 51.3973C244.993 50.4672 243.325 51.3954 247.911 50.843L256.848 49.7778C260.114 49.391 263.249 48.7819 266.608 48.9353C271.058 49.1338 273.68 48.0784 279.739 47.5544L284.25 47.1561L288.122 46.6215C290.097 46.7642 292.261 46.9234 294.256 46.7265L298.52 46.2965L304.014 45.683C305.301 45.5447 317.357 44.5115 317.527 45.6607L317.701 46.8905L317.929 48.4162C317.993 48.8333 319.208 49.281 319.663 49.1301C320.946 48.7002 321.357 46.8691 322.071 45.476C322.798 44.0539 329.466 43.7941 330.473 44.2135C333.854 45.6135 332.314 42.7885 336.899 43.0491L342.292 43.3604C343.351 43.4229 345.226 42.302 346.433 42.8393C348.839 43.913 350.585 42.7709 352.862 42.3376C355.342 41.8621 358.337 42.3951 360.837 42.0516C363.266 41.712 365.368 41.6651 367.87 41.7535L374.765 41.9953C376.136 42.045 377.62 40.4483 379.497 41.5963C380.746 42.358 382.363 42.0076 383.849 41.7662C392.974 40.2758 391.843 42.6463 396.515 40.9872L398.897 41.296L406.564 41.6656C409.403 41.8035 411.943 43.8727 414.422 40.4357L422.894 40.8959C425.611 41.0433 428.037 40.854 430.639 40.7102C432.868 40.594 435.31 41.1389 437.665 40.8331L443.422 40.0919L447.917 40.3447C449.475 40.4308 451.266 40.3867 452.763 40.4876C454.868 40.6316 456.552 40.7789 458.589 40.5556L461.958 41.4025C463.508 40.6747 465.118 40.2836 466.786 40.8311C468.572 41.419 470.078 41.0689 471.85 41.1236L478.537 41.3372C479.698 41.3785 480.748 41.4202 481.881 41.6699L486.795 42.7523C492.877 40.9354 492.737 44.2459 498.21 43.0784C502.05 44.7394 503.615 42.7984 509.667 45.1047L512.941 45.5417C515.029 44.058 517.063 45.2398 518.793 46.5857C522.606 45.1124 526.998 45.7376 531.099 46.2469C533.016 46.4849 534.518 46.0642 536.454 46.9965C538.39 47.9288 545.107 48.0246 547.666 48.0377C551.107 48.0676 554.794 49.4041 558.313 50.1436L567.271 52.0516L571.068 52.9359L576.05 53.7031C578.933 54.146 582.387 54.9301 584.841 56.0281C589.357 55.4695 588.677 57.8493 593.727 56.5747L596.185 58.1951C599.651 58.0565 602.74 58.889 606.099 59.8454L611.388 61.3521C612.466 61.6571 614.647 61.3863 615.823 61.3787C617.54 62.864 619.346 63.1023 621.461 63.3676L633.425 64.8761L637.433 65.7588L645.452 66.5808C647.203 66.7641 649.311 65.8444 650.984 67.5969C655.545 64.9242 656.073 67.1487 659.828 68.0594C661.932 68.5647 663.475 69.0511 664.37 71.0969L666.956 76.9947C667.575 78.414 668.146 79.5682 669.001 80.9279L669.905 84.1388C672.161 87.4883 673.893 92.8195 671.056 96.6769C669.153 99.2709 672.268 100.266 667.571 103.007C666.217 103.802 665.107 104.217 663.69 104.234C662.112 104.256 661.136 102.555 659.967 102.041L655.464 100.041C651.569 98.3148 651.113 99.0578 646.451 98.0777C641.985 97.145 642.943 96.747 639.244 97.1461C636.345 95.8685 633.623 94.737 630.328 95.3421C628.062 95.7663 626.902 94.2293 625.324 93.5592C623.271 92.6971 620.387 92.3945 618.128 91.9359L614.142 91.1455L610.328 90.34C603.359 88.867 610.687 89.217 602.393 88.672C599.748 88.5008 596.842 88.0961 594.489 87.6794L593.72 86.257C593.556 85.9515 592.955 87.2039 592.681 87.8123C591.464 86.3407 589.912 86.3052 587.98 86.1262L583.39 85.6945C578.255 83.1172 579.147 86.0059 574.425 82.491C573.58 82.6278 571.769 83.0215 571.029 82.756L566.796 81.2313L565.663 82.0155C565.492 82.141 564.961 81.2112 564.741 81.192L560.854 80.7616C559.154 80.5727 557.273 80.0468 555.64 79.4321C550.744 77.5683 552.93 82.2968 547.923 77.2212C546.534 77.2702 544.348 77.5909 542.997 77.4226L536.497 76.5728C535.276 76.4158 533.648 75.8618 532.367 75.81L529.647 75.6925L527.856 75.3952L524.811 74.8678C523.209 74.5871 521.785 75.7173 518.949 74.636C517.375 74.0365 516.119 73.5854 514.385 74.3672C511.993 75.4328 513.656 72.0248 508.142 73.2087C506.085 73.6511 504.014 72.7773 502.061 71.8034L499.191 72.1345L495.357 71.8995L488.622 71.5511C487.793 71.5087 486.163 71.085 485.443 70.8313L482.211 69.6752C481.137 70.9364 475.006 70.8015 473.425 68.6756L471.148 70.1428C468.283 69.852 465.329 69.3025 462.456 69.2117L455.84 68.9943C451.846 68.8657 450.587 67.8822 446.6 69.7418C446.045 70.0044 445.635 68.262 445.386 68.3507C442.391 69.4337 442.276 69.1326 438.57 69.0393L436.858 70.1442C436.114 69.5773 434.774 68.6067 433.945 68.6747L422.241 69.6986C421.781 69.4475 420.585 68.6603 420.176 68.9759C419.348 69.6061 417.429 69.0467 416.427 69.0293L411.865 68.9715L411.399 69.7037C411.11 69.9093 410.671 70.2222 410.8 70.1231C408.11 66.6855 405.916 70.6494 402.642 68.7167L402.021 69.3851C401.778 69.6449 397.834 67.4528 393.683 70.0309L393.091 69.6879C392.89 69.57 392.223 69.4012 392.048 69.5566L391.394 70.1518C391.252 70.2799 391.234 70.1478 390.598 69.6104C389.85 69.3241 388.319 69.3809 387.183 69.5224L384.258 69.9089C382.284 68.9532 380.619 68.9381 378.298 69.759C376.817 70.2819 370.545 70.3756 369.41 69.8145C367.972 69.9597 366.034 70.533 364.58 70.5162L359.057 70.4245C358.786 70.4209 358.11 71.3856 358.036 71.6502C357.963 71.9148 357.435 71.186 357.007 70.6868C356.724 70.3609 355.961 70.8162 355.274 71.3282L350.995 70.211L349.304 71.5287L346.002 70.4869C344.088 72.9795 341.765 71.1803 339.552 71.358L332.869 71.8977C331.292 72.0207 330.08 71.995 328.438 71.9417L325.082 73.0133C322.946 71.7322 320.432 72.4659 318.2 72.622L310.445 73.148C308.758 73.2615 307.274 73.4729 305.638 74.0525L301.869 73.7529C300.993 73.6762 300.202 73.8781 299.356 74.0249C297.217 74.3798 294.754 74.3049 292.319 74.3729L290.56 75.5441C288.649 75.0155 286.736 75.079 284.84 75.8768L281.718 75.0716C277.063 77.5654 276.241 74.2211 275.627 78.032C275.587 78.2594 275.011 78.8716 274.916 78.6926L274.381 77.7022C273.759 76.5436 272.153 76.8849 270.756 76.9132L263.617 77.0416C262.341 77.0604 261.346 77.6459 260.62 78.7167C253.39 77.0201 254.634 80.0099 247.457 78.6292L244.94 79.5232C240.57 79.5624 244.319 81.5669 241.248 79.8426C240.501 79.426 238.81 80.1714 237.883 80.2107L231.876 80.4882C228.087 80.6586 219.117 81.7511 215.35 82.4755C213.941 82.7437 212.666 82.9735 211.202 83.0762L208.476 83.2593L202.791 83.7557L192.567 84.6179C191.879 84.6782 190.689 84.9656 189.754 84.9842L186.113 85.0671C185.066 85.096 183.737 85.1404 182.718 85.2018L172.093 85.8281L169.055 85.9036L163.928 86.5593C161.451 86.8746 159.19 86.5663 156.545 86.9673C155.69 87.0934 154.36 87.6094 153.652 87.6779C147.912 88.2297 146.112 85.7434 143.248 88.3035L139.074 88.2796C137.82 88.2703 135.667 88.092 134.649 88.3743C132.661 89.405 128.631 89.464 126.279 89.1578L124.008 89.9831C121.239 89.8512 118.777 90.2281 116.293 90.5126C113.514 90.8317 110.319 89.8394 107.735 91.0287C106.846 91.4428 105.044 91.496 103.904 91.6773L103.347 91.4981C103.182 91.4435 102.473 91.2811 102.248 91.3317C98.838 92.0974 94.2288 92.3466 90.7029 92.4899L84.6677 92.7448L81.321 93.1346L73.2288 93.3803C67.8343 93.5407 69.3721 93.9764 63.2402 94.5341C59.638 94.8614 55.4695 94.5469 52.426 94.913C44.2377 95.9132 52.0651 94.2189 40.7302 94.8133L37.9168 94.9586C29.0124 95.4243 27.7342 96.0353 17.735 91.9181C16.4657 91.3955 15.2019 91.1544 13.8978 90.2272L10.8381 89.287C9.6937 87.6811 8.59998 85.2666 7.28524 83.8868C2.84229 79.2519 5.36242 80.7372 2.937 74.6125"/></svg></span></h1>
+  <p class="hero-sub" data-editable="hero-sub">
+    Manufacturing runs on precision. So does Numenor. We build AI-powered engineering tools for companies where accuracy isn’t optional — <strong>it’s required.</strong>
+  </p>
+  <div class="industry-strip">
+    <span class="industry-tag" data-editable="ind-1">Automotive</span>
+    <span class="industry-tag" data-editable="ind-2">Aerospace</span>
+    <span class="industry-tag" data-editable="ind-3">Heavy Equipment</span>
+    <span class="industry-tag" data-editable="ind-4">Shipping</span>
+  </div>
+</div>
+
+
+<!-- ─── SECTION 1: BLUEPRINT ─── -->
+<section id="blueprint-section" class="section-bg" data-section="blueprint">
+  <div class="section-bg-overlay"></div>
+  <button class="section-bg-btn" onclick="triggerBgUpload('blueprint')">Background Image</button>
+  <input type="file" class="section-bg-input" id="bg-input-blueprint" accept="image/*" data-section="blueprint">
+  <div class="section-label" data-editable="bp-label">What We Do</div>
+  <h2 data-editable="bp-h2"><span class="redline-underline" id="rl-blueprint">Intelligent engineering change management for companies that build real&nbsp;things.</span></h2>
+  <div class="section-body" data-editable="bp-body">
+    <p>When a part needs to change — a material swap, a tolerance update, a supplier shift — it touches design, procurement, manufacturing, and quality all at once. Most teams manage this with email chains, spreadsheets, and tribal knowledge. We’re rethinking this from scratch.</p>
+    <br>
+    <p>We build tools that give engineering teams the same rigor and velocity that software teams take for granted. <strong>Structured workflows. Full traceability. Nothing lost between the request and the factory floor.</strong></p>
+  </div>
+
+  <div class="blueprint-container">
+    <div class="blueprint-canvas">
+      <!-- ── FULL TECHNICAL DRAWING (Layer 1 of 4) — fades out ── -->
+      <img class="blueprint-drawing-img" id="bp-layer-drawing" src="Drawing.svg" alt="Technical engineering drawing">
+      <!-- ── CHANGED PART (Layer 2 of 4) — persists after drawing fades ── -->
+      <img class="blueprint-layer blueprint-part-img" id="bp-layer-part" src="Part to change.svg" alt="Changed part detail">
+      <!-- ── CHANGE HIGHLIGHTS (Layer 3 of 4) — red markings + tree lines ── -->
+      <img class="blueprint-layer blueprint-highlights-img" id="bp-layer-highlights" src="Change Highlights.svg" alt="Change highlights">
+      <!-- ── DATABASES (Layer 4 of 4) ── -->
+      <img class="blueprint-layer blueprint-databases-img" id="bp-layer-databases" src="Databases-green.svg" alt="Database icons">
+    </div>
+  </div>
+
+  <!-- ── ORIGINAL CODE-GENERATED BLUEPRINT (uncomment to revert) ──
+  <div class="blueprint-container">
+    <div class="blueprint-canvas">
+      <svg class="blueprint-svg" viewBox="0 0 1000 500">
+        <rect x="200" y="80" width="600" height="340" class="bp-component" rx="2"/>
+        <rect x="240" y="120" width="200" height="120" class="bp-component-fill" rx="2"/>
+        <text x="340" y="115" class="bp-text" text-anchor="middle">Sub-assy A</text>
+        <rect x="240" y="120" width="200" height="120" class="bp-component" rx="2"/>
+        <rect x="480" y="120" width="280" height="120" class="bp-component-fill" rx="2"/>
+        <text x="620" y="115" class="bp-text" text-anchor="middle">Sub-assy B</text>
+        <rect x="480" y="120" width="280" height="120" class="bp-component" rx="2"/>
+        <rect x="240" y="280" width="520" height="100" class="bp-component-fill" rx="2"/>
+        <text x="500" y="275" class="bp-text" text-anchor="middle">Chassis frame</text>
+        <rect x="240" y="280" width="520" height="100" class="bp-component" rx="2"/>
+        <rect x="260" y="140" width="60" height="40" class="bp-component-fill" rx="1"/>
+        <text x="290" y="195" class="bp-text" text-anchor="middle">P-101</text>
+        <rect x="340" y="140" width="80" height="40" class="bp-component-fill" rx="1"/>
+        <text x="380" y="195" class="bp-text" text-anchor="middle">P-102</text>
+        <rect id="target-part" x="500" y="145" width="100" height="55" class="bp-component-fill" rx="1"/>
+        <text x="550" y="218" class="bp-text" text-anchor="middle">P-207</text>
+        <rect x="630" y="145" width="110" height="55" class="bp-component-fill" rx="1"/>
+        <text x="685" y="218" class="bp-text" text-anchor="middle">P-208</text>
+        <line x1="340" y1="180" x2="340" y2="280" class="bp-line" stroke-dasharray="4 4"/>
+        <line x1="550" y1="200" x2="550" y2="280" class="bp-line" stroke-dasharray="4 4"/>
+        <line x1="685" y1="200" x2="685" y2="280" class="bp-line" stroke-dasharray="4 4"/>
+        <line x1="200" y1="440" x2="800" y2="440" class="bp-line"/>
+        <line x1="200" y1="435" x2="200" y2="445" class="bp-line"/>
+        <line x1="800" y1="435" x2="800" y2="445" class="bp-line"/>
+        <text x="500" y="460" class="bp-text" text-anchor="middle">1240.00mm</text>
+        <ellipse id="redline-circle" class="redline-highlight" cx="550" cy="172" rx="72" ry="52"/>
+        <g id="redline-callout" class="redline-callout">
+          <line x1="622" y1="150" x2="780" y2="60" class="callout-line"/>
+          <rect x="720" y="30" width="180" height="48" class="callout-box" rx="2"/>
+          <text x="810" y="51" class="callout-text" text-anchor="middle">ECR-4471</text>
+          <text x="810" y="66" class="callout-text" text-anchor="middle" style="font-size:8px; opacity:0.7;">MATERIAL SUBSTITUTION</text>
+        </g>
+        <polygon points="860,400 880,370 900,400" fill="none" stroke="var(--red)" stroke-width="1.5" opacity="0.4"/>
+        <text x="880" y="395" class="bp-text" text-anchor="middle" fill="var(--red)">REV</text>
+      </svg>
+    </div>
+  </div>
+  ── END ORIGINAL CODE-GENERATED BLUEPRINT -->
+</section>
+
+
+<!-- ─── SECTION 2: OUR APPROACH ─── -->
+<div class="dataflow-section section-bg" id="dataflow" data-section="dataflow">
+  <div class="section-bg-overlay"></div>
+  <button class="section-bg-btn" onclick="triggerBgUpload('dataflow')">Background Image</button>
+  <input type="file" class="section-bg-input" id="bg-input-dataflow" accept="image/*" data-section="dataflow">
+  <!-- Approach Illustration -->
+  <div class="approach-illust-layout" id="ap-layout">
+    <div class="approach-illust-sticky" id="ap-sticky">
+
+      <!-- Text stays visible while animation plays -->
+      <div class="ap-text-block">
+        <div class="section-label" data-editable="df-label">Our Approach</div>
+        <h2 data-editable="df-h2"><span class="redline-underline" id="rl-dataflow">AI on rails.</span></h2>
+        <div class="section-body" data-editable="df-body">
+          <p>Our system is trained on expert engineering practice, not proprietary data. It understands how changes actually move through your organization: who needs to review, what gets affected downstream, where things stall.</p>
+          <br>
+          <p><strong>Accurate, self-healing, auditable.</strong> Not another chatbot — an engineering tool.</p>
+        </div>
+      </div>
+
+      <div class="ap-illust-row">
+
+        <!-- LEFT: MONITOR -->
+        <div class="ap-monitor-col">
+          <div class="ap-illustration-wrapper" id="ap-wrapper">
+            <img class="ap-screen-img" src="computer%20illustration%20assets/screen.svg" alt="">
+
+            <div class="ap-screen-ui">
+              <div class="ap-ui-filler" style="top:4%; left:6%; width:28%;">
+                <div class="ap-ui-filler-bar" style="width:80%; height:5px; background:rgba(255,255,255,0.1);"></div>
+                <div class="ap-ui-filler-bar" style="width:60%;"></div>
+                <div class="ap-ui-filler-bar" style="width:45%;"></div>
+              </div>
+
+              <div class="ap-ui-filler" style="top:22%; right:8%; width:38%;">
+                <div class="ap-ui-filler-bar" style="width:30%;"></div>
+                <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:4px; padding:6px 10px;">
+                  <div class="ap-ui-filler-bar" style="width:65%;"></div>
+                </div>
+              </div>
+
+              <div class="ap-ui-filler" style="top:36%; left:6%; width:30%;">
+                <div class="ap-ui-filler-bar" style="width:50%;"></div>
+                <div class="ap-ui-filler-bar" style="width:85%;"></div>
+                <div class="ap-ui-filler-bar" style="width:70%;"></div>
+              </div>
+
+              <div class="ap-ui-filler" style="top:52%; right:8%; width:38%;">
+                <div class="ap-ui-filler-bar" style="width:35%;"></div>
+                <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:4px; padding:6px 10px;">
+                  <div class="ap-ui-filler-bar" style="width:50%;"></div>
+                </div>
+              </div>
+
+              <div class="ap-ui-filler" style="bottom:10%; left:6%; width:25%;">
+                <div class="ap-ui-filler-bar" style="width:70%;"></div>
+                <div class="ap-ui-filler-bar" style="width:55%;"></div>
+              </div>
+
+              <div class="ap-ui-box" id="ap-ui-box">
+                <div class="ap-ui-box-label"></div>
+                <div class="ap-ui-box-field" id="ap-ui-field">
+                  <div class="ap-ui-box-bar placeholder" id="ap-ui-field-bar"></div>
+                  <div class="ap-ui-box-arrow"></div>
+                </div>
+                <div class="ap-ui-dropdown" id="ap-ui-dropdown">
+                  <div class="ap-ui-dd-item" id="ap-dd-0"><div class="ap-ui-dd-bar" style="width:60%"></div></div>
+                  <div class="ap-ui-dd-item" id="ap-dd-1"><div class="ap-ui-dd-bar" style="width:48%"></div></div>
+                  <div class="ap-ui-dd-item" id="ap-dd-2"><div class="ap-ui-dd-bar" style="width:55%"></div></div>
+                </div>
+              </div>
+
+              <div class="ap-ui-toggle-row">
+                <div class="ap-ui-toggle-bar"></div>
+                <div class="ap-ui-toggle" id="ap-ui-toggle">
+                  <div class="ap-ui-toggle-knob"></div>
+                </div>
+              </div>
+
+              <div class="ap-ui-btn" id="ap-ui-btn">
+                <div class="ap-ui-btn-bar"></div>
+              </div>
+            </div>
+
+            <div class="ap-cursor-layer">
+              <img class="ap-auto-cursor" id="ap-cursor" src="computer%20illustration%20assets/cursor.svg" alt="">
+              <div class="ap-click-flash" id="ap-click-flash"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: DOT + CHECKS -->
+        <div class="ap-dot-col" id="ap-dot-col">
+          <div class="ap-red-dot" id="ap-red-dot"></div>
+          <div class="ap-dot-ring" id="ap-dot-ring"></div>
+
+          <svg class="ap-green-check" id="ap-check-0" viewBox="0 0 134 134">
+            <circle cx="67" cy="67" r="67" fill="#219653"/>
+            <path d="M53.23 99.32L24.09 70.18l8.48-8.49L53.23 82.35l47.93-47.93 8.48 8.48z" fill="white"/>
+          </svg>
+          <svg class="ap-green-check" id="ap-check-1" viewBox="0 0 134 134">
+            <circle cx="67" cy="67" r="67" fill="#219653"/>
+            <path d="M53.23 99.32L24.09 70.18l8.48-8.49L53.23 82.35l47.93-47.93 8.48 8.48z" fill="white"/>
+          </svg>
+          <svg class="ap-green-check" id="ap-check-2" viewBox="0 0 134 134">
+            <circle cx="67" cy="67" r="67" fill="#219653"/>
+            <path d="M53.23 99.32L24.09 70.18l8.48-8.49L53.23 82.35l47.93-47.93 8.48 8.48z" fill="white"/>
+          </svg>
+        </div>
+
+      </div><!-- end ap-illust-row -->
+    </div><!-- end ap-sticky -->
+  </div><!-- end ap-layout -->
+</div>
+
+<!-- ─── SECTION 3: TEAM ─── -->
+<section id="team" class="section-bg" data-section="team">
+  <div class="section-bg-overlay"></div>
+  <button class="section-bg-btn" onclick="triggerBgUpload('team')">Background Image</button>
+  <input type="file" class="section-bg-input" id="bg-input-team" accept="image/*" data-section="team">
+  <div class="section-label" data-editable="team-label">The Team</div>
+  <h2 data-editable="team-h2"><span class="redline-underline" id="rl-team">Engineers, all the way&nbsp;down.</span></h2>
+  <div class="section-body" data-editable="team-body">
+    <p>No titles. No hierarchy. No performative hours. No controlling founder energy. Just curious people who chose to build something better.</p>
+    <br>
+    <p>A flat team of people who’ve built enterprise systems before — at companies you’d recognize. <strong>Seasoned enough to know what works, curious enough to rethink what doesn’t.</strong></p>
+  </div>
+  <div class="team-grid">
+    <div class="team-member" data-fun-emoji="👋" data-fun-bg="#2d1b4e">
+      <div class="team-avatar-container">
+        <div class="team-avatar professional" style="background-image:url('team/joshua-evenson.jpeg'); background-size:cover; background-position:center;"></div>
+        <div class="team-avatar fun" style="background:#2d1b4e; font-size:36px;">👋</div>
+      </div>
+      <div class="team-name">Joshua Evenson</div>
+      <div class="team-title">Engineer</div>
+      <div class="fun-title"></div>
+    </div>
+    <div class="team-member" data-fun-emoji="👋" data-fun-bg="#1b3a2d">
+      <div class="team-avatar-container">
+        <div class="team-avatar professional" style="background-image:url('team/mike-abbott.jpg'); background-size:cover; background-position:center;"></div>
+        <div class="team-avatar fun" style="background:#1b3a2d; font-size:36px;">👋</div>
+      </div>
+      <div class="team-name">Mike Abbott</div>
+      <div class="team-title">Engineer</div>
+      <div class="fun-title"></div>
+    </div>
+    <div class="team-member" data-fun-emoji="👋" data-fun-bg="#3a1b1b">
+      <div class="team-avatar-container">
+        <div class="team-avatar professional" style="background-image:url('team/mohsen-agsen.jpeg'); background-size:cover; background-position:center;"></div>
+        <div class="team-avatar fun" style="background:#3a1b1b; font-size:36px;">👋</div>
+      </div>
+      <div class="team-name">Mohsen Agsen</div>
+      <div class="team-title">Engineer</div>
+      <div class="fun-title"></div>
+    </div>
+    <div class="team-member" data-fun-emoji="👋" data-fun-bg="#1b2a3a">
+      <div class="team-avatar-container">
+        <div class="team-avatar professional" style="background-image:url('team/shane-holland.jpeg'); background-size:cover; background-position:center;"></div>
+        <div class="team-avatar fun" style="background:#1b2a3a; font-size:36px;">👋</div>
+      </div>
+      <div class="team-name">Shane Holland</div>
+      <div class="team-title">Engineer</div>
+      <div class="fun-title"></div>
+    </div>
+    <div class="team-member" data-fun-emoji="🎮" data-fun-bg="#2d2d1b">
+      <div class="team-avatar-container">
+        <div class="team-avatar professional" style="background-image:url('team/connor-vallero.jpg'); background-size:cover; background-position:center;"></div>
+        <div class="team-avatar fun" style="background:#2d2d1b; font-size:36px;">🎮</div>
+      </div>
+      <div class="team-name">Connor Vallero</div>
+      <div class="team-title">Engineer</div>
+      <div class="fun-title">Final boss energy</div>
+    </div>
+    <div class="team-member" data-fun-emoji="👋" data-fun-bg="#2a1b2d">
+      <div class="team-avatar-container">
+        <div class="team-avatar professional" style="background-image:url('team/patrick-chan.png'); background-size:cover; background-position:center;"></div>
+        <div class="team-avatar fun" style="background:#2a1b2d; font-size:36px;">👋</div>
+      </div>
+      <div class="team-name">Patrick Chan</div>
+      <div class="team-title">Engineer</div>
+      <div class="fun-title"></div>
+    </div>
+    <div class="team-member" data-fun-emoji="👋" data-fun-bg="#1b2d2d">
+      <div class="team-avatar-container">
+        <div class="team-avatar professional" style="background-image:url('team/todd-krabach.jpg'); background-size:cover; background-position:center;"></div>
+        <div class="team-avatar fun" style="background:#1b2d2d; font-size:36px;">👋</div>
+      </div>
+      <div class="team-name">Todd Krabach</div>
+      <div class="team-title">Engineer</div>
+      <div class="fun-title"></div>
+    </div>
+    <div class="team-member" data-fun-emoji="👋" data-fun-bg="#2d1b1b">
+      <div class="team-avatar-container">
+        <div class="team-avatar professional" style="font-size:20px;">+</div>
+        <div class="team-avatar fun" style="background:#2d1b1b; font-size:36px;">👋</div>
+      </div>
+      <div class="team-name">You?</div>
+      <div class="team-title">Engineer</div>
+      <div class="fun-title">Your adventure awaits</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ─── CTA ─── -->
+<section class="cta-section section-bg" id="contact" data-section="cta">
+  <div class="section-bg-overlay"></div>
+  <button class="section-bg-btn" onclick="triggerBgUpload('cta')">Background Image</button>
+  <input type="file" class="section-bg-input" id="bg-input-cta" accept="image/*" data-section="cta">
+  <div class="section-label" data-editable="cta-label">Get in Touch</div>
+  <h2 data-editable="cta-h2">We’re building the intelligent engineering toolchain for the physical&nbsp;world.</h2>
+  <div class="section-body" data-editable="cta-body">
+    <p>If that sounds like a problem worth solving, let’s talk.</p>
+  </div>
+  <a href="mailto:hello@numenor.ai" class="cta-btn">
+    Get in touch
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M3 8h10M9 4l4 4-4 4"/>
+    </svg>
+  </a>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<div class="footer-wrap">
+<footer>
+  <div class="footer-mark">
+    <img src="numenor%20logo%20red%201%20on%20blk.svg" alt="Numenor">
+  </div>
+  <ul class="footer-links">
+    <li><a href="#">Careers</a></li>
+    <li><a href="mailto:hello@numenor.ai">Contact</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="terms.html">Terms of Service</a></li>
+    <li><a href="privacy.html">Privacy Policy</a></li>
+  </ul>
+</footer>
+<img class="footer-mountains" src="numenor%20mountains.svg" alt="">
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// RED DOT SCROLL ANIMATION ENGINE v2
+// One continuous dot that journeys through the page
+// ═══════════════════════════════════════════════════
+
+const dot = document.getElementById('red-dot');
+const scrollHint = document.getElementById('scroll-hint');
+
+// Sections
+const hero = document.getElementById('hero');
+const blueprintSection = document.getElementById('blueprint-section');
+const dataflowSection = document.getElementById('dataflow');
+const teamSection = document.getElementById('team');
+const ctaSection = document.getElementById('contact');
+
+// Blueprint elements (old SVG elements may be null when using real drawing)
+const redlineCircle = document.getElementById('redline-circle');
+const redlineCallout = document.getElementById('redline-callout');
+const targetPart = document.getElementById('target-part');
+
+// Layered blueprint animation elements
+const bpLayerDrawing = document.getElementById('bp-layer-drawing');
+const bpLayerPart = document.getElementById('bp-layer-part');
+const bpLayerHighlights = document.getElementById('bp-layer-highlights');
+const bpLayerDatabases = document.getElementById('bp-layer-databases');
+
+// Dataflow elements
+const flowPaths = document.querySelectorAll('.flow-path');
+const dbNodes = document.querySelectorAll('.db-node');
+
+// Randomize team member order on each page load (pin "You?" tile last)
+(function shuffleTeam() {
+  const grid = document.querySelector('.team-grid');
+  if (!grid) return;
+  const members = Array.from(grid.querySelectorAll('.team-member'));
+  const joinTile = members.find(m => {
+    const n = m.querySelector('.team-name');
+    return n && n.textContent.trim() === 'You?';
+  });
+  const shuffleable = members.filter(m => m !== joinTile);
+  for (let i = shuffleable.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffleable[i], shuffleable[j]] = [shuffleable[j], shuffleable[i]];
+  }
+  shuffleable.forEach(m => grid.appendChild(m));
+  if (joinTile) grid.appendChild(joinTile);
+})();
+
+// Team elements
+const teamMembers = document.querySelectorAll('.team-member');
+
+// Redline underline elements
+const rlHero = document.getElementById('rl-hero');
+const rlBlueprint = document.getElementById('rl-blueprint');
+const rlDataflow = document.getElementById('rl-dataflow');
+const rlTeam = document.getElementById('rl-team');
+
+function clearAllUnderlines() {
+  rlHero.classList.remove('active');
+  rlBlueprint.classList.remove('active');
+  rlDataflow.classList.remove('active');
+  rlTeam.classList.remove('active');
+}
+
+// State
+let ticking = false;
+let blueprintActivated = false;
+let currentSection = 'hero';
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+let teamModeActive = false;
+let hoveredMember = null;
+
+// Smooth dot position (for interpolated movement)
+let smoothDotX = 0;
+let smoothDotY = 0;
+let targetDotX = 0;
+let targetDotY = 0;
+let dotInitialized = false;
+
+// Hero underline draw state
+let heroDrawComplete = false;
+// Scroll-driven underline: draw starts at this scroll position, finishes at end
+const HERO_DRAW_SCROLL_START = 30;   // px scrolled before underline begins
+const HERO_DRAW_SCROLL_END = 200;    // px scrolled when underline is complete
+
+// Dynamic mobile layout check — recomputed on each use so DevTools
+// resize doesn't leave a stale cached value.
+const isMobileLayout = () => window.matchMedia('(max-width: 900px)').matches;
+// Stable snapshot for init-only code paths (hero underline skip)
+const IS_MOBILE_LAYOUT = isMobileLayout();
+
+// Set --illust-scale so the AI-on-rails illustration (natural width ~940px)
+// shrinks to fit the mobile viewport. Done in JS because CSS `zoom: calc()`
+// with mixed vw/px units doesn't produce a unitless value in all browsers.
+function updateIllustScale() {
+  const vw = window.innerWidth;
+  const scale = vw <= 900 ? Math.min(1, (vw - 48) / 940) : 1;
+  document.documentElement.style.setProperty('--illust-scale', scale);
+}
+updateIllustScale();
+window.addEventListener('resize', updateIllustScale);
+
+// On mobile the scroll-driven sweep is unreliable (short hero, momentum
+// scroll, users land mid-animation). Skip the sweep and show the underline
+// fully drawn on page load.
+if (IS_MOBILE_LAYOUT) {
+  heroDrawComplete = true;
+  // Apply immediately so it's visible before the first scroll tick runs
+  requestAnimationFrame(() => {
+    rlHero.classList.add('active');
+    rlHero.style.setProperty('--draw-pct', '1');
+  });
+}
+
+// Track mouse for team section
+window.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+
+  if (teamModeActive) {
+    // Find closest team member avatar to cursor
+    let closest = null;
+    let closestDist = Infinity;
+    teamMembers.forEach(m => {
+      const container = m.querySelector('.team-avatar-container');
+      const rect = container.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dist = Math.hypot(mouseX - cx, mouseY - cy);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closest = m;
+      }
+    });
+
+    // Snap to avatar if within range, otherwise follow cursor loosely
+    if (closest && closestDist < 120) {
+      hoveredMember = closest;
+    } else {
+      hoveredMember = null;
+    }
+  }
+});
+
+// ─── UTILITY ───
+function lerp(a, b, t) {
+  return a + (b - a) * Math.max(0, Math.min(1, t));
+}
+
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function getProgress(el) {
+  const rect = el.getBoundingClientRect();
+  const vh = window.innerHeight;
+  return 1 - (rect.top / vh);
+}
+
+function getSVGPointInViewport(svgEl, svgX, svgY) {
+  const svg = svgEl.closest('svg');
+  const rect = svg.getBoundingClientRect();
+  const viewBox = svg.viewBox.baseVal;
+  const scaleX = rect.width / viewBox.width;
+  const scaleY = rect.height / viewBox.height;
+  return {
+    x: rect.left + svgX * scaleX,
+    y: rect.top + svgY * scaleY
+  };
+}
+
+// Hero dot position: fixed in the viewport, not tied to scroll
+// Matches the blueprint/team pattern: anchor off the heading element's
+// left edge so the dot sits flush with the text-column, half peeking into
+// the left margin — consistent with every other section.
+function getHeroDotPos() {
+  const h1El = document.querySelector('#hero h1');
+  const h1Rect = h1El.getBoundingClientRect();
+  // Align with the bottom of the last line (baseline of "real things.")
+  return { x: h1Rect.left - 24, y: h1Rect.bottom - h1Rect.height * 0.18 };
+}
+
+// Check if the top of an element has reached a given % of the viewport height
+// pct=0.5 means top edge at the middle, pct=0.75 means just entering bottom quarter
+function topReachedViewport(el, pct) {
+  const rect = el.getBoundingClientRect();
+  return rect.top <= window.innerHeight * pct;
+}
+
+// Check if the center of an element has reached the center of the viewport
+function isCenteredInViewport(el) {
+  const rect = el.getBoundingClientRect();
+  const elCenter = rect.top + rect.height / 2;
+  const vpCenter = window.innerHeight / 2;
+  return elCenter <= vpCenter;
+}
+
+// Get how far past center the element is (0 = center just arrived, 1 = fully past)
+function getCenterProgress(el) {
+  const rect = el.getBoundingClientRect();
+  const elCenter = rect.top + rect.height / 2;
+  const vpCenter = window.innerHeight / 2;
+  // Positive = element center is above viewport center (scrolled past)
+  return (vpCenter - elCenter) / window.innerHeight;
+}
+
+// ─── RESET HELPERS ───
+function resetBlueprint() {
+  if (redlineCircle) redlineCircle.classList.remove('active');
+  if (redlineCallout) redlineCallout.classList.remove('active');
+  blueprintActivated = false;
+}
+
+// Reset layered blueprint animation (only called on full scroll-to-top)
+function resetBlueprintLayers() {
+  if (bpLayerDrawing) bpLayerDrawing.style.opacity = '0.25';
+  if (bpLayerPart) bpLayerPart.style.opacity = '0';
+  if (bpLayerHighlights) bpLayerHighlights.style.clipPath = 'inset(0 0 100% 0)';
+  if (bpLayerDatabases) bpLayerDatabases.style.opacity = '0';
+  const canvas = document.querySelector('.blueprint-canvas');
+  if (canvas) canvas.classList.remove('glow-active');
+  blueprintLayerPhase = 0;
+}
+
+// Update layered blueprint animation based on scroll progress
+// revealT: 0 = just arrived, 1 = fully revealed
+function updateBlueprintLayers(revealT) {
+  const canvas = document.querySelector('.blueprint-canvas');
+
+  if (revealT <= 0) {
+    // Not started yet — drawing at full opacity, nothing else visible
+    if (bpLayerDrawing) bpLayerDrawing.style.opacity = '0.25';
+    if (bpLayerPart) bpLayerPart.style.opacity = '0';
+    if (bpLayerHighlights) bpLayerHighlights.style.clipPath = 'inset(0 0 100% 0)';
+    if (bpLayerDatabases) bpLayerDatabases.style.opacity = '0';
+    if (canvas) canvas.classList.remove('glow-active');
+    return;
+  }
+
+  // Phase 1: 0–0.3 → Red highlights reveal top-down + glow border + part fades in
+  const highlightT = Math.min(revealT / 0.3, 1);
+  const clipBottom = (1 - highlightT) * 100;
+  if (bpLayerHighlights) {
+    bpLayerHighlights.style.clipPath = 'inset(0 0 ' + clipBottom + '% 0)';
+  }
+  // Changed part fades in alongside highlights
+  if (bpLayerPart) {
+    bpLayerPart.style.opacity = String(highlightT * 0.45);
+  }
+
+  // Glow border appears with highlights
+  if (canvas) {
+    if (highlightT > 0.1) {
+      canvas.classList.add('glow-active');
+    } else {
+      canvas.classList.remove('glow-active');
+    }
+  }
+
+  // Phase 2: 0.3–0.7 → Full drawing fades out, changed part stays
+  if (revealT > 0.3 && bpLayerDrawing) {
+    const fadeT = Math.min((revealT - 0.3) / 0.4, 1);
+    const drawingOpacity = 0.25 * (1 - fadeT);
+    bpLayerDrawing.style.opacity = String(drawingOpacity);
+  }
+
+  // Phase 3: 0.5–1.0 → Databases fade in
+  if (revealT > 0.5 && bpLayerDatabases) {
+    const dbT = Math.min((revealT - 0.5) / 0.5, 1);
+    bpLayerDatabases.style.opacity = String(dbT);
+  }
+}
+
+let blueprintLayerPhase = 0;
+
+function resetDataflow() {
+  // Old flow chart reset (kept for safety, elements may be null)
+  if (flowPaths) flowPaths.forEach(p => p.classList.remove('lit'));
+  if (dbNodes) dbNodes.forEach(n => n.classList.remove('lit'));
+}
+
+function resetTeam() {
+  teamModeActive = false;
+  hoveredMember = null;
+  dot.classList.remove('ring-mode');
+  teamMembers.forEach(m => m.classList.remove('revealed'));
+  const teamGrid = teamSection.querySelector('.team-grid');
+  if (teamGrid) teamGrid.classList.remove('highlighted', 'interactive');
+}
+
+function resetCTA() {
+  ctaSection.classList.remove('red-bg');
+}
+
+// ─── UNIFIED SECTION-JUMP HELPER ───
+// All section-to-section dot transitions use the same window length and easing
+// so they feel consistent. `sectionPx` is "how far the viewport has scrolled
+// into this section past its trigger point". Returns { x, y, size, t, done }.
+const JUMP_WINDOW_PX = 60;    // scroll distance over which a jump completes
+const JUMP_HOLD_PX   = 540;   // after the jump, hold at destination for this long
+const JUMP_FADE_PX   = 80;    // then fade the dot out over this long
+// Minimum Y the dot is allowed to track to — keeps it from riding off the top
+// of the viewport when a heading scrolls up into the nav during the hold phase.
+const HEADING_STICKY_MIN_Y = 160;
+
+function computeJump(fromPos, toPos, sectionPx, baseSize) {
+  const size = (baseSize == null) ? 28 : baseSize;
+  if (sectionPx < JUMP_WINDOW_PX) {
+    // Phase A: jump from fromPos → toPos
+    const t = Math.max(0, sectionPx) / JUMP_WINDOW_PX;
+    const eased = easeInOutCubic(t);
+    return {
+      x: lerp(fromPos.x, toPos.x, eased),
+      y: lerp(fromPos.y, toPos.y, eased),
+      size: lerp(0, size, eased),
+      phase: 'jump',
+      t: eased,
+      done: false
+    };
+  }
+  const holdEnd = JUMP_WINDOW_PX + JUMP_HOLD_PX;
+  const fadeEnd = holdEnd + JUMP_FADE_PX;
+  if (sectionPx < holdEnd) {
+    // Phase B: hold at destination
+    return { x: toPos.x, y: toPos.y, size, phase: 'hold', t: 1, done: true };
+  }
+  if (sectionPx < fadeEnd) {
+    // Phase C: fade out
+    const ft = easeInOutCubic((sectionPx - holdEnd) / JUMP_FADE_PX);
+    return {
+      x: toPos.x,
+      y: toPos.y,
+      size: lerp(size, 0, ft),
+      phase: 'fade',
+      t: 1,
+      done: true
+    };
+  }
+  // Phase D: fully hidden
+  return { x: toPos.x, y: toPos.y, size: 0, phase: 'hidden', t: 1, done: true };
+}
+
+// ─── MAIN ANIMATION LOOP ───
+function onScroll() {
+  const scrollY = window.scrollY;
+  const vh = window.innerHeight;
+
+  // Hide scroll hint
+  if (scrollY > 100) {
+    scrollHint.classList.add('hidden');
+  } else {
+    scrollHint.classList.remove('hidden');
+  }
+
+  // Section triggers — blueprint uses center, dataflow/team jump earlier (top at 75% of viewport)
+  const bpCentered = topReachedViewport(blueprintSection, 0.75);
+  const dfCentered = topReachedViewport(dataflowSection, 0.75);
+  const teamCentered = topReachedViewport(teamSection, 0.75);
+  // CTA triggers when user has hit the bottom of the page
+  const atBottom = (window.innerHeight + window.scrollY) >= (document.body.scrollHeight - 50);
+  const ctaCentered = atBottom;
+
+  // Progress within each section (0 to ~1 as you scroll through it)
+  const bpT = Math.max(0, getCenterProgress(blueprintSection));
+  const dfT = Math.max(0, getCenterProgress(dataflowSection));
+  const teamT = Math.max(0, getCenterProgress(teamSection));
+  const ctaT = Math.max(0, getCenterProgress(ctaSection));
+
+  const DOT_BASE = 28;
+  let dotX, dotY, dotSize = DOT_BASE;
+  let wantPulse = false;
+  let wantRing = false;
+  let newSection = 'hero';
+
+  // ═══ HERO SECTION ═══
+  // Dot starts at left of h1, then on scroll sweeps right under "not an option"
+  // drawing the underline as user scrolls. Stays drawn once complete.
+  if (!bpCentered) {
+    newSection = 'hero';
+    const pos = getHeroDotPos();
+    const rlRect = rlHero.getBoundingClientRect();
+    const scrollPx = window.scrollY;
+
+    if (isMobileLayout()) {
+      // Mobile: underline stays fully drawn; dot just rests at its starting position.
+      dotX = pos.x;
+      dotY = pos.y;
+      dotSize = DOT_BASE;
+      wantPulse = true;
+      heroDrawComplete = true;
+      rlHero.style.setProperty('--draw-pct', '1');
+    } else if (scrollPx < HERO_DRAW_SCROLL_START) {
+      // Before draw range: dot at resting position, no underline (resets on scroll-to-top)
+      dotX = pos.x;
+      dotY = pos.y;
+      dotSize = DOT_BASE;
+      wantPulse = true;
+      heroDrawComplete = false;
+      rlHero.style.setProperty('--draw-pct', '0');
+    } else if (scrollPx < HERO_DRAW_SCROLL_END && !heroDrawComplete) {
+      // Drawing phase: dot sweeps under "not an option" as user scrolls
+      const t = (scrollPx - HERO_DRAW_SCROLL_START) / (HERO_DRAW_SCROLL_END - HERO_DRAW_SCROLL_START);
+      const eased = easeInOutCubic(Math.min(t, 1));
+
+      // Dot center rides exactly on the reveal edge
+      const startX = rlRect.left;
+      const endX = rlRect.right;
+      const underY = rlRect.bottom + 4;
+
+      dotX = lerp(startX, endX, eased);
+      dotY = underY;
+      dotSize = DOT_BASE * 0.7;
+      wantPulse = false;
+
+      rlHero.classList.add('drawing');
+      rlHero.style.setProperty('--draw-pct', eased.toFixed(3));
+
+      if (t >= 1) {
+        heroDrawComplete = true;
+      }
+    } else {
+      // Draw complete or past range: dot at resting position, underline stays
+      dotX = pos.x;
+      dotY = pos.y;
+      dotSize = DOT_BASE;
+      wantPulse = true;
+      if (heroDrawComplete) {
+        rlHero.style.setProperty('--draw-pct', '1');
+      }
+    }
+
+    resetBlueprint();
+    resetBlueprintLayers();
+    resetDataflow();
+    resetTeam();
+    resetCTA();
+  }
+
+  // ═══ BLUEPRINT SECTION ═══
+  // Dot jumps to the blueprint, travels to target, triggers layered animation
+  else if (bpCentered && !dfCentered) {
+    newSection = 'blueprint';
+    // Pixel-based thresholds for consistent timing
+    const bpRect = blueprintSection.getBoundingClientRect();
+    const bpPx = (window.innerHeight * 0.75) - bpRect.top; // px scrolled since section top hit 75% of viewport
+
+    resetDataflow();
+    resetTeam();
+    resetCTA();
+
+    const canvas = document.querySelector('.blueprint-canvas');
+    const canvasRect = canvas.getBoundingClientRect();
+    // Dot targets center of canvas, then offset to align with red highlight circle
+    const basePos = targetPart
+      ? getSVGPointInViewport(targetPart, 500, 250)
+      : { x: canvasRect.left + canvasRect.width * 0.55, y: canvasRect.top + canvasRect.height * 0.4 };
+    // Desktop uses hardcoded pixel offsets to align with the red highlight
+    // circle in the SVG. On mobile the canvas is much narrower, so those
+    // offsets push the dot off-screen. Instead, place it horizontally
+    // centered on the canvas about 100px below its top. Use the dynamic
+    // check so DevTools resize works after initial load.
+    const targetPos = isMobileLayout()
+      ? { x: canvasRect.left + canvasRect.width / 2, y: canvasRect.top + 100 }
+      : { x: basePos.x + 185, y: basePos.y - 66 };
+
+    const bpH2 = blueprintSection.querySelector('h2');
+    const bpH2Rect = bpH2.getBoundingClientRect();
+
+    // 0–JUMP_WINDOW_PX: jump from hero to heading (uses unified rule)
+    // JUMP_WINDOW_PX–IN_SECTION_JUMP_AT: long hold at heading (clamped so the
+    //                                    dot sticks near the top without riding
+    //                                    off-screen with the heading)
+    // IN_SECTION_JUMP_AT–+JUMP_WINDOW_PX: move from heading to blueprint canvas
+    // …–SCAN_END: scan across blueprint to target
+    // SCAN_END–SHRINK_END: arrive at target, shrink, begin layer animation
+    // SHRINK_END–LAYERS_END: layered animation
+    // LAYERS_END+: final state — pulse at target
+
+    const IN_SECTION_JUMP_AT = 500;                    // hold at heading before jumping to canvas
+    const IN_SECTION_JUMP_END = IN_SECTION_JUMP_AT + JUMP_WINDOW_PX; // 560
+    const SCAN_END   = IN_SECTION_JUMP_END + 200;      // 760
+    const SHRINK_END = SCAN_END + 80;                  // 840
+    const LAYERS_END = SHRINK_END + 500;               // 1340
+
+    if (bpPx < JUMP_WINDOW_PX) {
+      const jt = easeInOutCubic(bpPx / JUMP_WINDOW_PX);
+      const heroPos = getHeroDotPos();
+      const headingCenterY = bpH2Rect.top + bpH2Rect.height / 2;
+      const clampedHeadingY = Math.max(headingCenterY, HEADING_STICKY_MIN_Y);
+      dotX = lerp(heroPos.x, bpH2Rect.left - 24, jt);
+      dotY = lerp(heroPos.y, clampedHeadingY, jt);
+      dotSize = DOT_BASE;
+      resetBlueprint();
+      updateBlueprintLayers(0);
+    } else if (bpPx < IN_SECTION_JUMP_AT) {
+      // Hold phase — dot tracks heading but clamps at HEADING_STICKY_MIN_Y so
+      // it doesn't ride up into the nav as the heading scrolls past the top.
+      dotX = bpH2Rect.left - 24;
+      dotY = Math.max(bpH2Rect.top + bpH2Rect.height / 2, HEADING_STICKY_MIN_Y);
+      dotSize = DOT_BASE;
+      wantPulse = true;
+      resetBlueprint();
+      updateBlueprintLayers(0);
+    } else if (bpPx < IN_SECTION_JUMP_END) {
+      const jt = easeInOutCubic((bpPx - IN_SECTION_JUMP_AT) / JUMP_WINDOW_PX);
+      const entryX = canvasRect.left + 40;
+      const entryY = canvasRect.top + canvasRect.height * 0.4;
+      const fromY = Math.max(bpH2Rect.top + bpH2Rect.height / 2, HEADING_STICKY_MIN_Y);
+      dotX = lerp(bpH2Rect.left - 24, entryX, jt);
+      dotY = lerp(fromY, entryY, jt);
+      dotSize = DOT_BASE;
+      resetBlueprint();
+      updateBlueprintLayers(0);
+    } else if (bpPx < SCAN_END) {
+      const mt = easeInOutCubic((bpPx - IN_SECTION_JUMP_END) / (SCAN_END - IN_SECTION_JUMP_END));
+      const entryX = canvasRect.left + 40;
+      const entryY = canvasRect.top + canvasRect.height * 0.4;
+      dotX = lerp(entryX, targetPos.x, mt);
+      dotY = lerp(entryY, targetPos.y, mt);
+      dotSize = DOT_BASE;
+      resetBlueprint();
+      updateBlueprintLayers(0);
+    } else if (bpPx < SHRINK_END) {
+      // Dot arrives, shrinks — layer animation begins
+      const st = (bpPx - SCAN_END) / (SHRINK_END - SCAN_END);
+      dotX = targetPos.x;
+      dotY = targetPos.y;
+      dotSize = lerp(DOT_BASE, 16, st);
+      // Start layer reveal (0–0.15 of revealT range)
+      updateBlueprintLayers(st * 0.15);
+    } else if (bpPx < LAYERS_END) {
+      // Main layered animation: highlights reveal top-down, drawing fades, databases appear
+      const revealT = 0.15 + ((bpPx - SHRINK_END) / (LAYERS_END - SHRINK_END)) * 0.85;
+      dotX = targetPos.x;
+      dotY = targetPos.y;
+      dotSize = 16;
+      wantPulse = true;
+      updateBlueprintLayers(Math.min(revealT, 1));
+    } else {
+      // Final state — everything revealed, dot pulses
+      dotX = targetPos.x;
+      dotY = targetPos.y;
+      dotSize = 16;
+      wantPulse = true;
+      updateBlueprintLayers(1);
+    }
+  }
+
+  // ═══ DATAFLOW SECTION ═══
+  else if (dfCentered && !teamCentered) {
+    newSection = 'dataflow';
+
+    resetBlueprint();
+    resetTeam();
+    resetCTA();
+
+    const dfH2 = dataflowSection.querySelector('h2');
+    const dfH2Rect = dfH2.getBoundingClientRect();
+
+    const dfTopRect_ = dataflowSection.getBoundingClientRect();
+    const dfPx = (window.innerHeight * 0.75) - dfTopRect_.top;
+
+    // Unified jump → hold → fade pattern (see computeJump)
+    const bpCanvas = document.querySelector('.blueprint-canvas');
+    const bpCanvasRect = bpCanvas.getBoundingClientRect();
+    const bpBasePos = targetPart
+      ? getSVGPointInViewport(targetPart, 500, 250)
+      : { x: bpCanvasRect.left + bpCanvasRect.width * 0.55, y: bpCanvasRect.top + bpCanvasRect.height * 0.4 };
+    const bpTargetPos = { x: bpBasePos.x + 185, y: bpBasePos.y - 66 };
+    const dfToPos = {
+      x: dfH2Rect.left - 24,
+      y: Math.max(dfH2Rect.top + dfH2Rect.height / 2, HEADING_STICKY_MIN_Y)
+    };
+
+    const j = computeJump(bpTargetPos, dfToPos, dfPx, DOT_BASE);
+    dotX = j.x;
+    dotY = j.y;
+    dotSize = j.size;
+    wantPulse = (j.phase === 'hold');
+  }
+
+  // ═══ TEAM SECTION ═══
+  // Two phases: dot at heading, then grid highlight with hover rings
+  else if (teamCentered && !ctaCentered) {
+    newSection = 'team';
+
+    resetBlueprint();
+    resetDataflow();
+    resetCTA();
+
+    const teamH2 = teamSection.querySelector('h2');
+    const teamGrid = teamSection.querySelector('.team-grid');
+    const gridCentered = isCenteredInViewport(teamGrid);
+
+    if (!gridCentered) {
+      // ── Phase 1: jump to heading, hold there (no fade — dot stays visible) ──
+      teamModeActive = false;
+      teamGrid.classList.remove('highlighted', 'interactive');
+
+      const teamH2Rect = teamH2.getBoundingClientRect();
+      const teamTopRect = teamSection.getBoundingClientRect();
+      const teamScrolled = (window.innerHeight * 0.75) - teamTopRect.top;
+
+      if (teamScrolled < JUMP_WINDOW_PX) {
+        // Jump from approach dot (or df heading fallback) to team heading
+        const jt = easeInOutCubic(Math.max(0, teamScrolled) / JUMP_WINDOW_PX);
+        const apDotEl = document.getElementById('ap-red-dot');
+        const apDotRect = apDotEl ? apDotEl.getBoundingClientRect() : null;
+        let fromX, fromY;
+        if (apDotRect && apDotRect.width > 0) {
+          fromX = apDotRect.left + apDotRect.width / 2;
+          fromY = apDotRect.top + apDotRect.height / 2;
+        } else {
+          const dfH2_2 = dataflowSection.querySelector('h2');
+          const dfH2Rect2 = dfH2_2 ? dfH2_2.getBoundingClientRect() : { left: 0, top: 0, height: 0 };
+          fromX = dfH2Rect2.left - 24;
+          fromY = dfH2Rect2.top + dfH2Rect2.height / 2;
+        }
+        const headY = Math.max(teamH2Rect.top + teamH2Rect.height / 2, HEADING_STICKY_MIN_Y);
+        dotX = lerp(fromX, teamH2Rect.left - 24, jt);
+        dotY = lerp(fromY, headY, jt);
+        dotSize = lerp(0, DOT_BASE, jt);
+      } else {
+        // Hold at heading (clamped so it doesn't ride into nav)
+        dotX = teamH2Rect.left - 24;
+        dotY = Math.max(teamH2Rect.top + teamH2Rect.height / 2, HEADING_STICKY_MIN_Y);
+        dotSize = DOT_BASE;
+        wantPulse = true;
+      }
+    } else {
+      // ── Phase 2: Grid centered — dot jumps to grid center, shrinks, glow appears ──
+      const gridRect = teamGrid.getBoundingClientRect();
+      const gridCenterX = gridRect.left + gridRect.width / 2;
+      const gridCenterY = gridRect.top + gridRect.height / 2;
+
+      // How far past center the grid has scrolled (0 → just arrived, 100px → fully settled)
+      const gridPastCenter = (window.innerHeight / 2) - (gridRect.top + gridRect.height / 2);
+      const gridT = Math.max(0, Math.min(gridPastCenter / 100, 1));
+
+      if (gridT < 1) {
+        // Dot jumps from heading to grid center and shrinks to 0
+        const eased = easeInOutCubic(gridT);
+        const teamH2Rect = teamH2.getBoundingClientRect();
+        const headY = Math.max(teamH2Rect.top + teamH2Rect.height / 2, HEADING_STICKY_MIN_Y);
+        dotX = lerp(teamH2Rect.left - 24, gridCenterX, eased);
+        dotY = lerp(headY, gridCenterY, eased);
+        dotSize = lerp(DOT_BASE, 0, eased);
+        // Activate the grid glow partway through the jump
+        if (eased > 0.4) {
+          teamModeActive = true;
+          teamGrid.classList.add('highlighted', 'interactive');
+        } else {
+          teamModeActive = false;
+          teamGrid.classList.remove('highlighted', 'interactive');
+        }
+      } else {
+        // Dot gone, grid fully highlighted
+        teamModeActive = true;
+        teamGrid.classList.add('highlighted', 'interactive');
+        dotX = gridCenterX;
+        dotY = gridCenterY;
+        dotSize = 0;
+      }
+    }
+  }
+
+  // ═══ CTA SECTION ═══
+  // Background turns red, dot stays gone
+  else if (ctaCentered) {
+    newSection = 'cta';
+
+    resetBlueprint();
+    resetDataflow();
+
+    teamModeActive = false;
+    dot.classList.remove('ring-mode');
+
+    // Keep the grid highlight active from team section
+    const teamGrid = teamSection.querySelector('.team-grid');
+    teamGrid.classList.add('highlighted', 'interactive');
+
+    // Turn the CTA background red
+    ctaSection.classList.add('red-bg');
+
+    // Dot stays invisible
+    const ctaRect = ctaSection.getBoundingClientRect();
+    dotX = ctaRect.left + ctaRect.width / 2;
+    dotY = ctaRect.top + ctaRect.height * 0.3;
+    dotSize = 0;
+  }
+
+  // ═══ FALLBACK ═══
+  else {
+    const pos = getHeroDotPos();
+    dotX = pos.x;
+    dotY = window.innerHeight / 2;
+    dotSize = 10;
+    wantPulse = true;
+  }
+
+  // ─── REDLINE UNDERLINES ───
+  // Proximity-based for non-hero headings.
+  // Hero underline is controlled by the dot-draw animation above.
+  clearAllUnderlines();
+
+  // Keep hero underline drawn if draw is complete
+  if (heroDrawComplete) {
+    rlHero.classList.add('active');
+  }
+
+  if (dotX !== undefined && dotY !== undefined) {
+    const underlineTargets = [
+      { el: rlBlueprint },
+      { el: rlDataflow },
+      { el: rlTeam },
+    ];
+    underlineTargets.forEach(({ el }) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      const headMidY = rect.top + rect.height / 2;
+      const proximity = rect.height / 2 + 40;
+      if (Math.abs(dotY - headMidY) < proximity) {
+        el.classList.add('active');
+      }
+    });
+  }
+
+  // ─── APPLY DOT STATE ───
+
+  // Ring mode toggle
+  if (wantRing) {
+    dot.classList.add('ring-mode');
+  } else {
+    dot.classList.remove('ring-mode');
+  }
+
+  // Pulse toggle
+  if (wantPulse) {
+    dot.classList.add('pulse');
+  } else {
+    dot.classList.remove('pulse');
+  }
+
+  // Size
+  dot.style.width = dotSize + 'px';
+  dot.style.height = dotSize + 'px';
+
+  // Position — use smooth interpolation for the team section cursor following
+  // Clamp dot to viewport so it never leaves the visible area
+  const DOT_MARGIN = 40; // px from edge
+  const vH = window.innerHeight;
+  if (dotY !== undefined) {
+    dotY = Math.max(DOT_MARGIN, Math.min(vH - DOT_MARGIN, dotY));
+  }
+
+  if (dotX !== undefined && dotY !== undefined) {
+    if (teamModeActive) {
+      // Smooth follow for cursor-driven movement
+      targetDotX = dotX;
+      targetDotY = dotY;
+    } else {
+      // Scroll-driven: set directly (or smooth jump between sections)
+      targetDotX = dotX;
+      targetDotY = dotY;
+      if (!dotInitialized) {
+        smoothDotX = dotX;
+        smoothDotY = dotY;
+        dotInitialized = true;
+      }
+    }
+  }
+
+  currentSection = newSection;
+}
+
+// Smooth animation frame — interpolates dot position for fluid cursor following
+function animationFrame() {
+  const speed = teamModeActive ? 0.15 : 0.25;
+  smoothDotX += (targetDotX - smoothDotX) * speed;
+  smoothDotY += (targetDotY - smoothDotY) * speed;
+
+  dot.style.left = smoothDotX + 'px';
+  dot.style.top = smoothDotY + 'px';
+  dot.style.opacity = '1';
+
+  requestAnimationFrame(animationFrame);
+}
+
+// Scroll listener
+function requestTick() {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      onScroll();
+      ticking = false;
+    });
+    ticking = true;
+  }
+}
+
+window.addEventListener('scroll', requestTick, { passive: true });
+window.addEventListener('resize', requestTick);
+
+// Initial position
+onScroll();
+smoothDotX = targetDotX;
+smoothDotY = targetDotY;
+
+// Start smooth animation loop
+animationFrame();
+
+
+// Keep hero dot alive with gentle float
+setInterval(() => {
+  if (currentSection === 'hero') onScroll();
+}, 50);
+
+// ═══════════════════════════════════════════════════
+// VISUAL EDIT MODE
+// ═══════════════════════════════════════════════════
+
+(function() {
+  const editToggle = document.getElementById('edit-toggle');
+  const saveBtn = document.getElementById('save-btn');
+  const toast = document.getElementById('toast');
+  let isEditMode = false;
+  let editingMember = null;  // currently editing team member element
+
+  // ─── PROXIMITY REVEAL ───
+  // Edit button stays hidden until the cursor gets close to it.
+  // Once in edit mode, the button stays visible.
+  const REVEAL_DISTANCE = 150; // px from button center
+  document.addEventListener('mousemove', (e) => {
+    if (isEditMode) return; // always visible in edit mode
+    const rect = editToggle.getBoundingClientRect();
+    const btnCX = rect.left + rect.width / 2;
+    const btnCY = rect.top + rect.height / 2;
+    const dist = Math.hypot(e.clientX - btnCX, e.clientY - btnCY);
+    if (dist < REVEAL_DISTANCE) {
+      editToggle.classList.add('revealed');
+    } else {
+      editToggle.classList.remove('revealed');
+    }
+  });
+
+  // ─── TOAST ───
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('visible');
+    setTimeout(() => toast.classList.remove('visible'), 2500);
+  }
+
+  // ─── TOGGLE EDIT MODE ───
+  editToggle.addEventListener('click', () => {
+    isEditMode = !isEditMode;
+    document.body.classList.toggle('edit-mode', isEditMode);
+    editToggle.classList.toggle('active', isEditMode);
+    editToggle.classList.toggle('revealed', isEditMode); // stay visible while in edit mode
+    editToggle.textContent = isEditMode ? 'Preview' : 'Edit';
+
+    // Toggle contenteditable on data-editable elements
+    document.querySelectorAll('[data-editable]').forEach(el => {
+      el.contentEditable = isEditMode ? 'true' : 'false';
+    });
+
+    // Hide red dot in edit mode so it doesn't interfere
+    dot.style.display = isEditMode ? 'none' : '';
+
+    if (!isEditMode) {
+      showToast('Preview mode — scroll to see animations');
+    }
+  });
+
+  // ─── STRIP FORMATTING ON PASTE ───
+  document.addEventListener('paste', (e) => {
+    if (!isEditMode) return;
+    const target = e.target.closest('[data-editable]');
+    if (!target) return;
+    e.preventDefault();
+    const text = e.clipboardData.getData('text/plain');
+    document.execCommand('insertText', false, text);
+  });
+
+  // ─── LOGO EDITOR ───
+  const navLogo = document.getElementById('nav-logo');
+  const logoOverlay = document.getElementById('logo-editor-overlay');
+  const logoDropZone = document.getElementById('logo-drop-zone');
+  const logoFileInput = document.getElementById('logo-file-input');
+  const logoPreview = document.getElementById('logo-preview');
+  const logoPreviewImg = document.getElementById('logo-preview-img');
+  const logoApply = document.getElementById('logo-apply');
+  const logoCancel = document.getElementById('logo-cancel');
+  let pendingLogoSrc = null;
+
+  navLogo.addEventListener('click', (e) => {
+    if (!isEditMode) return;
+    e.preventDefault();
+    e.stopPropagation();
+    logoOverlay.classList.add('visible');
+  });
+
+  logoDropZone.addEventListener('click', () => logoFileInput.click());
+
+  logoDropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    logoDropZone.classList.add('dragover');
+  });
+
+  logoDropZone.addEventListener('dragleave', () => {
+    logoDropZone.classList.remove('dragover');
+  });
+
+  logoDropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    logoDropZone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) handleLogoFile(file);
+  });
+
+  logoFileInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) handleLogoFile(e.target.files[0]);
+  });
+
+  function handleLogoFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      pendingLogoSrc = e.target.result;
+      logoPreviewImg.src = pendingLogoSrc;
+      logoPreview.classList.add('has-img');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  logoApply.addEventListener('click', () => {
+    if (pendingLogoSrc) {
+      const navImg = document.getElementById('nav-logo-img');
+      navImg.src = pendingLogoSrc;
+      navLogo.classList.add('has-image');
+
+      // Also update footer
+      const footerMark = document.querySelector('.footer-mark');
+      footerMark.innerHTML = '<img src="' + pendingLogoSrc + '" style="height:20px; vertical-align:middle;">';
+
+      showToast('Logo updated');
+    }
+    logoOverlay.classList.remove('visible');
+    pendingLogoSrc = null;
+  });
+
+  logoCancel.addEventListener('click', () => {
+    logoOverlay.classList.remove('visible');
+    pendingLogoSrc = null;
+  });
+
+  logoOverlay.addEventListener('click', (e) => {
+    if (e.target === logoOverlay) {
+      logoOverlay.classList.remove('visible');
+      pendingLogoSrc = null;
+    }
+  });
+
+  // ─── TEAM MEMBER EDITOR ───
+  const teamEditorOverlay = document.getElementById('team-editor-overlay');
+  const teName = document.getElementById('te-name');
+  const teInitial = document.getElementById('te-initial');
+  const teEmoji = document.getElementById('te-emoji');
+  const teFunTitle = document.getElementById('te-fun-title');
+  const tePhotoUpload = document.getElementById('te-photo-upload');
+  const tePhotoInput = document.getElementById('te-photo-input');
+  const teFunPhotoUpload = document.getElementById('te-fun-photo-upload');
+  const teFunPhotoInput = document.getElementById('te-fun-photo-input');
+  const teSave = document.getElementById('te-save');
+  const teCancel = document.getElementById('te-cancel');
+  let pendingProPhoto = null;
+  let pendingFunPhoto = null;
+
+  document.querySelectorAll('.team-member').forEach(member => {
+    member.addEventListener('click', (e) => {
+      if (!isEditMode) return;
+      e.stopPropagation();
+      editingMember = member;
+
+      // Populate fields
+      teName.value = member.querySelector('.team-name').textContent;
+      teInitial.value = member.querySelector('.team-avatar.professional').textContent.trim();
+      teEmoji.value = member.querySelector('.team-avatar.fun').textContent.trim();
+      teFunTitle.value = member.querySelector('.fun-title').textContent;
+      pendingProPhoto = null;
+      pendingFunPhoto = null;
+
+      // Reset upload labels
+      tePhotoUpload.querySelector('p').textContent = 'Drop image or click to upload';
+      teFunPhotoUpload.querySelector('p').textContent = 'Drop image or click to upload';
+
+      teamEditorOverlay.classList.add('visible');
+    });
+  });
+
+  tePhotoUpload.addEventListener('click', () => tePhotoInput.click());
+  teFunPhotoUpload.addEventListener('click', () => teFunPhotoInput.click());
+
+  tePhotoInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        pendingProPhoto = ev.target.result;
+        tePhotoUpload.querySelector('p').textContent = 'Photo selected';
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    }
+  });
+
+  teFunPhotoInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        pendingFunPhoto = ev.target.result;
+        teFunPhotoUpload.querySelector('p').textContent = 'Photo selected';
+      };
+      reader.readAsDataURL(e.target.files[0]);
+    }
+  });
+
+  teSave.addEventListener('click', () => {
+    if (!editingMember) return;
+
+    editingMember.querySelector('.team-name').textContent = teName.value;
+    editingMember.querySelector('.fun-title').textContent = teFunTitle.value;
+
+    // Professional avatar
+    const proAvatar = editingMember.querySelector('.team-avatar.professional');
+    if (pendingProPhoto) {
+      proAvatar.textContent = '';
+      proAvatar.style.backgroundImage = 'url(' + pendingProPhoto + ')';
+      proAvatar.style.backgroundSize = 'cover';
+      proAvatar.style.backgroundPosition = 'center';
+    } else {
+      proAvatar.textContent = teInitial.value;
+    }
+
+    // Fun avatar
+    const funAvatar = editingMember.querySelector('.team-avatar.fun');
+    if (pendingFunPhoto) {
+      funAvatar.textContent = '';
+      funAvatar.style.backgroundImage = 'url(' + pendingFunPhoto + ')';
+      funAvatar.style.backgroundSize = 'cover';
+      funAvatar.style.backgroundPosition = 'center';
+      funAvatar.style.fontSize = '';
+    } else {
+      funAvatar.textContent = teEmoji.value;
+      funAvatar.style.backgroundImage = '';
+      funAvatar.style.fontSize = '36px';
+    }
+
+    showToast('Team member updated');
+    teamEditorOverlay.classList.remove('visible');
+    editingMember = null;
+  });
+
+  teCancel.addEventListener('click', () => {
+    teamEditorOverlay.classList.remove('visible');
+    editingMember = null;
+  });
+
+  teamEditorOverlay.addEventListener('click', (e) => {
+    if (e.target === teamEditorOverlay) {
+      teamEditorOverlay.classList.remove('visible');
+      editingMember = null;
+    }
+  });
+
+  // ─── SECTION BACKGROUND IMAGES ───
+  window.triggerBgUpload = function(sectionName) {
+    document.getElementById('bg-input-' + sectionName).click();
+  };
+
+  document.querySelectorAll('.section-bg-input').forEach(input => {
+    input.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const sectionName = e.target.dataset.section;
+      const sectionEl = document.querySelector('[data-section="' + sectionName + '"]');
+      if (!sectionEl) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const overlay = sectionEl.querySelector('.section-bg-overlay');
+        overlay.style.backgroundImage = 'url(' + ev.target.result + ')';
+        sectionEl.classList.add('has-bg');
+        showToast('Background image set for ' + sectionName);
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  // ─── SAVE / EXPORT ───
+  saveBtn.addEventListener('click', () => {
+    // Exit edit mode first
+    if (isEditMode) {
+      isEditMode = false;
+      document.body.classList.remove('edit-mode');
+      editToggle.classList.remove('active');
+      editToggle.textContent = 'Edit';
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        el.contentEditable = 'false';
+      });
+      dot.style.display = '';
+    }
+
+    // Small delay to let DOM settle
+    setTimeout(() => {
+      // Clone the document
+      const clone = document.documentElement.cloneNode(true);
+
+      // Remove edit-mode UI from clone
+      const removeEls = clone.querySelectorAll('#edit-toggle, #save-btn, #edit-banner, #team-editor-overlay, #logo-editor-overlay, #toast, .section-bg-btn, .section-bg-input');
+      removeEls.forEach(el => el.remove());
+
+      // Remove contenteditable attributes
+      clone.querySelectorAll('[contenteditable]').forEach(el => {
+        el.removeAttribute('contenteditable');
+      });
+
+      // Remove data-editable (keep content but remove edit hooks)
+      clone.querySelectorAll('[data-editable]').forEach(el => {
+        el.removeAttribute('data-editable');
+      });
+
+      // Remove edit-mode class from body
+      const cloneBody = clone.querySelector('body');
+      cloneBody.classList.remove('edit-mode');
+
+      // Build clean HTML
+      const html = '<!DOCTYPE html>\n<html lang="en">\n' + clone.innerHTML + '\n</html>';
+
+      // Download
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'numenor_prototype_edited.html';
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showToast('HTML saved! Check your downloads.');
+    }, 100);
+  });
+
+  // ─── LOCALSTORAGE PERSISTENCE FOR EDITS ───
+  const LS_EDITS_KEY = 'numenor_reddot_edits';
+  const LS_VERSION_KEY = 'numenor_reddot_version';
+  const CURRENT_VERSION = '2026-03-25-v2'; // bump this when HTML copy changes
+
+  function saveEditsToStorage() {
+    const edits = {};
+    document.querySelectorAll('[data-editable]').forEach(el => {
+      edits[el.dataset.editable] = el.innerHTML;
+    });
+    try {
+      localStorage.setItem(LS_EDITS_KEY, JSON.stringify(edits));
+      localStorage.setItem(LS_VERSION_KEY, CURRENT_VERSION);
+    } catch(e) {}
+  }
+
+  function loadEditsFromStorage() {
+    try {
+      // If version changed, clear stale edits so new HTML copy shows through
+      if (localStorage.getItem(LS_VERSION_KEY) !== CURRENT_VERSION) {
+        localStorage.removeItem(LS_EDITS_KEY);
+        localStorage.setItem(LS_VERSION_KEY, CURRENT_VERSION);
+        return;
+      }
+      const raw = localStorage.getItem(LS_EDITS_KEY);
+      if (!raw) return;
+      const edits = JSON.parse(raw);
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        const key = el.dataset.editable;
+        if (edits[key] !== undefined) {
+          el.innerHTML = edits[key];
+        }
+      });
+    } catch(e) {}
+  }
+
+  // Load saved edits on page load
+  loadEditsFromStorage();
+
+  // ─── GLITCH / SCRAMBLE EFFECT ON "Hallucination" ───
+  (function initGlitchEffect() {
+    const glitchEl = document.querySelector('.glitch-word');
+    if (!glitchEl) return;
+
+    const originalText = glitchEl.getAttribute('data-original') || glitchEl.textContent;
+    const chars = 'abcdefghijklmnoprstuvxyz';
+    let glitchInterval = null;
+
+    function scramble() {
+      if (document.body.classList.contains('edit-mode')) return;
+
+      const w = glitchEl.offsetWidth;
+      glitchEl.style.width = w + 'px';
+      glitchEl.classList.add('glitching');
+
+      const duration = 900;
+      const frameRate = 60;
+      const resolveStart = 400;
+      const scramblePct = 0.25;
+      let elapsed = 0;
+
+      glitchInterval = setInterval(() => {
+        elapsed += frameRate;
+
+        const resolveProgress = Math.max(0, (elapsed - resolveStart) / (duration - resolveStart));
+        const lockedCount = Math.floor(resolveProgress * originalText.length);
+
+        let display = '';
+        for (let i = 0; i < originalText.length; i++) {
+          if (i < lockedCount || Math.random() > scramblePct) {
+            display += originalText[i];
+          } else {
+            display += chars[Math.floor(Math.random() * chars.length)];
+          }
+        }
+        glitchEl.textContent = display;
+
+        if (elapsed >= duration) {
+          clearInterval(glitchInterval);
+          glitchEl.textContent = originalText;
+          glitchEl.classList.remove('glitching');
+          glitchEl.style.width = '';
+        }
+      }, frameRate);
+    }
+
+    setTimeout(() => {
+      scramble();
+      setInterval(scramble, 10000);
+    }, 3000);
+  })();
+
+  // Auto-save when leaving edit mode
+  const origToggleHandler = editToggle.onclick;
+  editToggle.addEventListener('click', () => {
+    // runs after the main toggle handler
+    if (!isEditMode) {
+      saveEditsToStorage();
+      showToast('Edits saved');
+    }
+  });
+
+  // Also save on any input while in edit mode (debounced)
+  let saveTimer = null;
+  document.addEventListener('input', (e) => {
+    if (!isEditMode) return;
+    if (e.target.closest('[data-editable]')) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveEditsToStorage, 1000);
+    }
+  });
+
+})();
+
+// ═══ APPROACH ILLUSTRATION ANIMATION ═══
+(function() {
+  const apLayout    = document.getElementById('ap-layout');
+  const apWrapper   = document.getElementById('ap-wrapper');
+  const apDotCol    = document.getElementById('ap-dot-col');
+  const apCursor    = document.getElementById('ap-cursor');
+  const apClickFlash = document.getElementById('ap-click-flash');
+  const apRedDot    = document.getElementById('ap-red-dot');
+  const apDotRing   = document.getElementById('ap-dot-ring');
+
+  const apUiField    = document.getElementById('ap-ui-field');
+  const apUiFieldBar = document.getElementById('ap-ui-field-bar');
+  const apUiDropdown = document.getElementById('ap-ui-dropdown');
+  const apDdItems    = [0,1,2].map(i => document.getElementById('ap-dd-' + i));
+  const apUiToggle   = document.getElementById('ap-ui-toggle');
+  const apUiBtn      = document.getElementById('ap-ui-btn');
+
+  const apChecks = [0,1,2].map(i => document.getElementById('ap-check-' + i));
+
+  if (!apLayout) return;
+
+  // Cursor positions (% of wrapper)
+  const AP_POS_START    = { x: 30, y: 12 };
+  const AP_POS_DROPDOWN = { x: 72, y: 10 };
+  const AP_POS_DD_ITEM  = { x: 72, y: 18 };
+  const AP_POS_DRAWING  = { x: 35, y: 30 }; // cursor returns to drawing before toggle
+  const AP_POS_TOGGLE   = { x: 80, y: 30 };
+  const AP_POS_BUTTON   = { x: 78, y: 60 };
+
+  // Dot mapping
+  const AP_DOT_START_X = 22;
+  const AP_DOT_START_Y = 20;
+
+  // Check resting positions — all fade into the center of the frame
+  const AP_CHECK_CENTER = { x: 50, y: 50 };
+  const AP_CHECK_REST = [
+    { x: AP_CHECK_CENTER.x, y: AP_CHECK_CENTER.y },
+    { x: AP_CHECK_CENTER.x, y: AP_CHECK_CENTER.y },
+    { x: AP_CHECK_CENTER.x, y: AP_CHECK_CENTER.y },
+  ];
+
+  // State
+  let apCursorX = AP_POS_START.x;
+  let apCursorY = AP_POS_START.y;
+  let apDotX = AP_DOT_START_X;
+  let apDotY = AP_DOT_START_Y;
+  let apTriggered = { dropdown: false, select: false, toggle: false, button: false };
+  let apChecksShown = [false, false, false];
+  let apDotPulseTimer = null;
+  let apAnimActive = false;
+
+  function apSetCursor(px, py) {
+    apCursor.style.left = px + '%';
+    apCursor.style.top  = py + '%';
+  }
+
+  function apSetDot(px, py) {
+    apRedDot.style.left = px + '%';
+    apRedDot.style.top  = py + '%';
+  }
+
+  function apFlashClick() {
+    apClickFlash.style.left = apCursorX + '%';
+    apClickFlash.style.top  = apCursorY + '%';
+    apClickFlash.classList.remove('flash');
+    void apClickFlash.offsetWidth;
+    apClickFlash.classList.add('flash');
+  }
+
+  function apFireDotPulse() {
+    apDotRing.style.left = apDotX + '%';
+    apDotRing.style.top  = apDotY + '%';
+    apDotRing.classList.remove('fire');
+    void apDotRing.offsetWidth;
+    apDotRing.classList.add('fire');
+
+    apRedDot.classList.add('pulse', 'confirmed');
+    clearTimeout(apDotPulseTimer);
+    apDotPulseTimer = setTimeout(() => {
+      apRedDot.classList.remove('pulse', 'confirmed');
+    }, 600);
+  }
+
+  function apShowCheck(index) {
+    if (apChecksShown[index]) return;
+    apChecksShown[index] = true;
+
+    const el = apChecks[index];
+    el.style.left = apDotX + '%';
+    el.style.top  = apDotY + '%';
+    el.classList.remove('appear', 'drift', 'float');
+    el.style.opacity = '';
+    void el.offsetWidth;
+    el.classList.add('appear');
+
+    setTimeout(() => {
+      el.classList.add('drift');
+      el.style.left = AP_CHECK_REST[index].x + '%';
+      el.style.top  = AP_CHECK_REST[index].y + '%';
+    }, 450);
+
+    setTimeout(() => {
+      el.classList.add('float');
+    }, 1400);
+  }
+
+  function apMapCursorToDot(cX, cY) {
+    return {
+      x: AP_DOT_START_X + (cX - AP_POS_START.x),
+      y: AP_DOT_START_Y + (cY - AP_POS_START.y)
+    };
+  }
+
+  function apResetAll() {
+    apCursor.classList.remove('visible');
+    apRedDot.classList.remove('visible', 'pulse', 'confirmed');
+    apDotCol.classList.remove('active');
+
+    apUiField.classList.remove('open', 'selected');
+    apUiFieldBar.classList.remove('filled');
+    apUiFieldBar.classList.add('placeholder');
+    apUiDropdown.classList.remove('open');
+    apDdItems.forEach(d => d.classList.remove('hovered', 'selected'));
+    apUiToggle.classList.remove('active');
+    apUiBtn.classList.remove('pressed');
+
+    apTriggered = { dropdown: false, select: false, toggle: false, button: false };
+    apChecksShown = [false, false, false];
+    apChecks.forEach(c => {
+      c.classList.remove('appear', 'drift', 'float');
+      c.style.opacity = '0';
+      c.style.left = '';
+      c.style.top = '';
+    });
+
+    apCursorX = AP_POS_START.x;
+    apCursorY = AP_POS_START.y;
+    apDotX = AP_DOT_START_X;
+    apDotY = AP_DOT_START_Y;
+    apAnimActive = false;
+  }
+
+  function apHideCheck(index) {
+    if (!apChecksShown[index]) return;
+    apChecksShown[index] = false;
+    const el = apChecks[index];
+    el.classList.remove('appear', 'drift', 'float');
+    el.style.opacity = '0';
+  }
+
+  function apUpdateAnimation(p) {
+    if (p <= 0) { apResetAll(); return; }
+
+    if (!apAnimActive) {
+      apAnimActive = true;
+      apCursor.classList.add('visible');
+      apRedDot.classList.add('visible');
+      apDotCol.classList.add('active');
+    }
+
+    let targetX, targetY;
+
+    // ── Undo logic: if user scrolls back before a trigger, reverse it ──
+    if (p < 0.20 && apTriggered.dropdown) {
+      apTriggered.dropdown = false;
+      apUiField.classList.remove('open');
+      apUiDropdown.classList.remove('open');
+    }
+    if (p < 0.32 && apTriggered.select) {
+      apTriggered.select = false;
+      apDdItems[1].classList.remove('hovered', 'selected');
+      apUiField.classList.remove('selected');
+      apUiFieldBar.classList.remove('filled');
+      apUiFieldBar.classList.add('placeholder');
+      apUiDropdown.classList.remove('open');
+      apHideCheck(0);
+    }
+    if (p < 0.62 && apTriggered.toggle) {
+      apTriggered.toggle = false;
+      apUiToggle.classList.remove('active');
+      apHideCheck(1);
+    }
+    if (p < 0.82 && apTriggered.button) {
+      apTriggered.button = false;
+      apUiBtn.classList.remove('pressed');
+      apHideCheck(2);
+    }
+
+    // ── Forward animation ──
+    // 0.00–0.06: idle at start
+    // 0.06–0.20: move to dropdown
+    // 0.20–0.24: click dropdown open
+    // 0.24–0.32: move to dropdown item, hover, select
+    // 0.32–0.37: hold at item (select triggers, check appears)
+    // 0.37–0.48: return to drawing area (pause/breathe)
+    // 0.48–0.62: move from drawing to toggle
+    // 0.62–0.67: click toggle (check appears)
+    // 0.67–0.82: move to button
+    // 0.82–0.88: click button (check appears)
+    // 0.88+: hold at button
+
+    if (p < 0.06) {
+      targetX = AP_POS_START.x;
+      targetY = AP_POS_START.y;
+    } else if (p < 0.20) {
+      const t = easeInOutCubic((p - 0.06) / 0.14);
+      targetX = lerp(AP_POS_START.x, AP_POS_DROPDOWN.x, t);
+      targetY = lerp(AP_POS_START.y, AP_POS_DROPDOWN.y, t);
+    } else if (p < 0.24) {
+      targetX = AP_POS_DROPDOWN.x;
+      targetY = AP_POS_DROPDOWN.y;
+      if (!apTriggered.dropdown) {
+        apTriggered.dropdown = true;
+        apFlashClick();
+        apUiField.classList.add('open');
+        apUiDropdown.classList.add('open');
+      }
+    } else if (p < 0.32) {
+      const t = easeInOutCubic((p - 0.24) / 0.08);
+      targetX = lerp(AP_POS_DROPDOWN.x, AP_POS_DD_ITEM.x, t);
+      targetY = lerp(AP_POS_DROPDOWN.y, AP_POS_DD_ITEM.y, t);
+      if (t > 0.4) apDdItems[1].classList.add('hovered');
+    } else if (p < 0.37) {
+      targetX = AP_POS_DD_ITEM.x;
+      targetY = AP_POS_DD_ITEM.y;
+      if (!apTriggered.select) {
+        apTriggered.select = true;
+        apFlashClick();
+        apDdItems[1].classList.remove('hovered');
+        apDdItems[1].classList.add('selected');
+        apUiField.classList.remove('open');
+        apUiField.classList.add('selected');
+        apUiFieldBar.classList.remove('placeholder');
+        apUiFieldBar.classList.add('filled');
+        setTimeout(() => apUiDropdown.classList.remove('open'), 150);
+        apFireDotPulse();
+        setTimeout(() => apShowCheck(0), 250);
+      }
+    } else if (p < 0.48) {
+      // Cursor returns to the drawing area before heading to toggle
+      const t = easeInOutCubic((p - 0.37) / 0.11);
+      targetX = lerp(AP_POS_DD_ITEM.x, AP_POS_DRAWING.x, t);
+      targetY = lerp(AP_POS_DD_ITEM.y, AP_POS_DRAWING.y, t);
+    } else if (p < 0.62) {
+      // Move from drawing to toggle
+      const t = easeInOutCubic((p - 0.48) / 0.14);
+      targetX = lerp(AP_POS_DRAWING.x, AP_POS_TOGGLE.x, t);
+      targetY = lerp(AP_POS_DRAWING.y, AP_POS_TOGGLE.y, t);
+    } else if (p < 0.67) {
+      targetX = AP_POS_TOGGLE.x;
+      targetY = AP_POS_TOGGLE.y;
+      if (!apTriggered.toggle) {
+        apTriggered.toggle = true;
+        apFlashClick();
+        apUiToggle.classList.add('active');
+        apFireDotPulse();
+        setTimeout(() => apShowCheck(1), 250);
+      }
+    } else if (p < 0.82) {
+      const t = easeInOutCubic((p - 0.67) / 0.15);
+      targetX = lerp(AP_POS_TOGGLE.x, AP_POS_BUTTON.x, t);
+      targetY = lerp(AP_POS_TOGGLE.y, AP_POS_BUTTON.y, t);
+    } else if (p < 0.88) {
+      targetX = AP_POS_BUTTON.x;
+      targetY = AP_POS_BUTTON.y;
+      if (!apTriggered.button) {
+        apTriggered.button = true;
+        apFlashClick();
+        apUiBtn.classList.add('pressed');
+        setTimeout(() => apUiBtn.classList.remove('pressed'), 200);
+        apFireDotPulse();
+        setTimeout(() => apShowCheck(2), 250);
+      }
+    } else {
+      targetX = AP_POS_BUTTON.x;
+      targetY = AP_POS_BUTTON.y;
+    }
+
+    apCursorX += (targetX - apCursorX) * 0.12;
+    apCursorY += (targetY - apCursorY) * 0.12;
+    apSetCursor(apCursorX, apCursorY);
+
+    const mapped = apMapCursorToDot(apCursorX, apCursorY);
+    apDotX += (mapped.x - apDotX) * 0.06;
+    apDotY += (mapped.y - apDotY) * 0.06;
+    apSetDot(apDotX, apDotY);
+
+    // Fade out cursor and dot as animation nears end (progress 0.90–0.98)
+    if (p > 0.90) {
+      const fadeOut = Math.min((p - 0.90) / 0.08, 1);
+      apCursor.style.opacity = String(0.9 * (1 - fadeOut));
+      apRedDot.style.opacity = String(1 - fadeOut);
+    } else if (apAnimActive) {
+      apCursor.style.opacity = '';
+      apRedDot.style.opacity = '';
+    }
+  }
+
+  // Drive the approach animation. On desktop it's driven by scroll through
+  // the tall sticky section. On mobile the section is intentionally short
+  // (no scroll runway), so we run a time-based loop that plays the same
+  // progress curve through IntersectionObserver — starts when the section
+  // comes into view, pauses when it leaves.
+  const AP_LOOP_DURATION = 8000;  // full cycle in ms
+  const AP_LOOP_PAUSE    = 1500;  // hold at end before resetting
+  let apLoopStart = null;
+  let apLoopInView = false;
+
+  function apTick(ts) {
+    if (isMobileLayout()) {
+      if (apLoopInView) {
+        if (apLoopStart == null) apLoopStart = ts;
+        const elapsed = ts - apLoopStart;
+        const cycle = AP_LOOP_DURATION + AP_LOOP_PAUSE;
+        const t = elapsed % cycle;
+        // Play progress 0 → 0.88 over AP_LOOP_DURATION, then hold, then reset
+        let progress;
+        if (t < AP_LOOP_DURATION) {
+          progress = (t / AP_LOOP_DURATION) * 0.88;
+        } else {
+          progress = 0.88;
+        }
+        // Restart the loop cleanly after the pause
+        if (elapsed > cycle) {
+          apLoopStart = ts;
+          apResetAll();
+        }
+        apUpdateAnimation(progress);
+      }
+      requestAnimationFrame(apTick);
+      return;
+    }
+    const rect = apLayout.getBoundingClientRect();
+    // Head start: begin animation when layout top is still 35% vh below viewport top
+    // This syncs the cursor/dot appearance with the main dot fade-out
+    const headStart = window.innerHeight * 0.35;
+    const travel = rect.height - window.innerHeight + headStart;
+    const scrolled = -rect.top + headStart;
+    const progress = Math.max(0, Math.min(scrolled / travel, 1));
+    apUpdateAnimation(progress);
+    requestAnimationFrame(apTick);
+  }
+  requestAnimationFrame(apTick);
+
+  // Pause mobile loop when section is off-screen, resume when it enters
+  const apObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      apLoopInView = e.isIntersecting;
+      if (apLoopInView) apLoopStart = null;  // restart from the top on entry
+    });
+  }, { threshold: 0.15 });
+  apObserver.observe(apLayout);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>FAQ — Numenor</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #111;
+    color: #aaa;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 48px;
+    background: rgba(17,17,17,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  nav img { height: 28px; }
+  nav a { color: #888; text-decoration: none; font-size: 13px; font-weight: 500; transition: color 0.2s; }
+  nav a:hover { color: #fff; }
+  .content {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 140px 48px 100px;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 48px;
+  }
+  .faq-item { margin-bottom: 40px; }
+  .faq-item h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #ddd;
+    margin-bottom: 12px;
+  }
+  .faq-item p { margin-bottom: 16px; }
+  .faq-item p:last-child { margin-bottom: 0; }
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.04);
+    padding: 48px;
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-wrap { position: relative; overflow: hidden; }
+  footer img { height: 22px; filter: contrast(0) brightness(0.55); }
+  footer a { color: #666; text-decoration: none; font-size: 13px; transition: color 0.2s; }
+  footer a:hover { color: #fff; }
+  .footer-links { display: flex; gap: 24px; list-style: none; }
+  .footer-mountains { display: block; width: 100%; height: auto; filter: contrast(0) brightness(0.35); pointer-events: none; }
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html"><img src="numenor%20logo%20red%201%20on%20blk.svg" alt="Numenor"></a>
+  <a href="index.html">&larr; Back to home</a>
+</nav>
+
+<div class="content">
+  <h1>Frequently Asked Questions</h1>
+
+  <div class="faq-item">
+    <h2>What is Numenor?</h2>
+    <p>Numenor builds intelligent engineering change management tools for companies that design and manufacture physical products. Our platform helps engineering teams manage the complex ripple effects that occur when a part, material, or process needs to change.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>What is engineering change management?</h2>
+    <p>When a part needs to change — a material swap, a tolerance update, a supplier shift — it touches design, procurement, manufacturing, and quality all at once. Engineering change management is the process of tracking, reviewing, and approving those changes so nothing falls through the cracks.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>What industries do you serve?</h2>
+    <p>Numenor is built for companies that manufacture physical products, including automotive, aerospace, heavy equipment, and shipping. If your team manages engineering changes across complex supply chains, we can help.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>How does Numenor use AI?</h2>
+    <p>Our system is trained on expert engineering practice — not your proprietary data. It understands how changes move through an organization: who needs to review, what gets affected downstream, where things stall. We call it "AI on rails" — accurate, reliable, and auditable.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>Is my data safe?</h2>
+    <p>Yes. Numenor is trained on your processes, not your data. We take data security seriously and are committed to meeting the compliance requirements of enterprise engineering teams. Contact us for details on our security practices.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>What is Dax?</h2>
+    <p>Dax is Numenor’s product — the engineering tool your team interacts with day-to-day. You can learn more at <a href="https://dax.chat" style="color:#BC2526;">dax.chat</a>.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>How do I get started?</h2>
+    <p>Reach out to our team at <a href="mailto:hello@numenor.ai" style="color:#BC2526;">hello@numenor.ai</a> and we’ll set up a conversation to understand your workflow and see if Numenor is a fit.</p>
+  </div>
+
+  <div class="faq-item">
+    <h2>Are you hiring?</h2>
+    <p>We’re always looking for curious engineers who want to build something better. Reach out at <a href="mailto:hello@numenor.ai" style="color:#BC2526;">hello@numenor.ai</a>.</p>
+  </div>
+</div>
+
+<div class="footer-wrap">
+<footer>
+  <a href="index.html"><img src="numenor%20logo%20red%201%20on%20blk.svg" alt="Numenor"></a>
+  <ul class="footer-links">
+    <li><a href="#">Careers</a></li>
+    <li><a href="mailto:hello@numenor.ai">Contact</a></li>
+    <li><a href="faq.html">FAQ</a></li>
+    <li><a href="terms.html">Terms of Service</a></li>
+    <li><a href="privacy.html">Privacy Policy</a></li>
+  </ul>
+</footer>
+<img class="footer-mountains" src="numenor%20mountains.svg" alt="">
+</div>
+</body>
+</html>

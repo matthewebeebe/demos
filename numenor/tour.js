@@ -1,9 +1,9 @@
-/* Numenor: the live marketing site (served from Vercel) inside the demo shell.
+/* Numenor: the marketing site as delivered (a copy in site/) inside the demo shell.
    The page is fetched and shown in a same-origin frame, so the tour can scroll it, move the site's
-   own red dot with the cursor, and show hover states. If the fetch fails, the live site is framed
+   own red dot with the cursor, and show hover states. If the fetch fails, the site is framed
    as-is and the visitor scrolls it themselves. */
 (async function(){
-  const SRC='https://numenor-site.vercel.app/';
+  const SRC=new URL('site/',location.href).href;
   const W=1280,H=900;
   const f=document.getElementById('site');
   const HIDE='#edit-toggle,#save-btn,#edit-banner,#toast,.team-editor-overlay,.logo-editor-overlay,.section-bg-btn,.section-bg-input{display:none!important}'
