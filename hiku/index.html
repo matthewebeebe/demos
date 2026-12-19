@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../shared/hx-preview.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>hiku — connected shopping prototype</title>
@@ -225,6 +226,8 @@ html:hover .cap .h,html:focus-within .cap .h,:fullscreen .cap .h{opacity:1}
  .switch button[aria-selected=true]{border-color:var(--green)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ?mode=preview: just the phone */
+.hx-preview .side{display:none!important}
 </style>
 </head>
 <body>
@@ -760,6 +763,10 @@ $('reset').onclick=reset;
 function fit(){
  const phone=$('phone'),box=$('fit'),W=window.innerWidth,H=window.innerHeight,cap=document.fullscreenElement?1.6:1;
  /* wide enough: captions and buttons sit beside the phone; otherwise they go below it */
+ if(window.HXPreview&&HXPreview.on){
+  const s=Math.max(.2,Math.min(H/840,W/407)*.98);box.classList.remove('below');box.style.marginRight='';
+  SC=s;phone.style.transform=`scale(${s})`;box.style.width=407*s+'px';box.style.height=840*s+'px';return;
+ }
  const sS=Math.min(cap,(H-40)/840,(W-24-302)/407),sB=Math.min(cap,(H-40-132)/840,(W-24)/407);
  const side=sS>=sB*.85&&sS>.2,s=Math.max(.2,side?sS:sB);
  box.classList.toggle('below',!side);
@@ -884,7 +891,8 @@ addEventListener('click',e=>{if(swallow&&e.isTrusted){swallow=false;e.stopPropag
 fit();
 reset();
 chrome();
-if(AUTO)setTimeout(()=>{if(!touring)startTour()},900);
+if(window.HXPreview&&HXPreview.on)setTimeout(()=>HXPreview.hook({start:startTour,stop:stopTour,playing:()=>touring}),900);
+else if(AUTO)setTimeout(()=>{if(!touring)startTour()},900);
 </script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../shared/hx-preview.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>webOS — calendar prototype</title>
@@ -62,6 +63,8 @@ html:hover .caph,html:focus-within .caph,:fullscreen .caph{opacity:1}
 .evtitle::placeholder{color:#6b6b6b}
 .evtitle:focus-visible{outline:2px solid #1c1c1c;outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ?mode=preview: just the phone */
+.hx-preview .cap,.hx-preview .rst{display:none!important}
 </style>
 </head>
 <body>
@@ -560,6 +563,17 @@ class Component extends DCLogic {
       if (!ph || !box) return;
       // wide enough: captions sit beside the phone, above the two buttons; otherwise they go below it
       const w = window.innerWidth, h = window.innerHeight, PAD = 190;
+      // ?mode=preview: only the phone itself (537 x 1011, starting 60 units into its frame), filling the space
+      if (window.HXPreview && window.HXPreview.on) {
+        const kp = Math.min(h / 1011, w / 537) * 0.98;
+        box.removeAttribute('data-side');
+        ph.style.transform = 'scale(' + kp + ')';
+        ph.style.left = (-60 * kp) + 'px';
+        ph.style.height = '1011px';
+        box.style.width = (537 * kp) + 'px';
+        box.style.height = (1011 * kp) + 'px';
+        return;
+      }
       const cap = document.fullscreenElement ? 1.6 : 1;
       const kS = Math.min(cap, h / 1011, w / (657 + 2 * PAD)), kB = Math.min(cap, h / 1111, w / 657);
       const side = kS >= kB * 0.85, k = side ? kS : kB;
@@ -598,7 +612,10 @@ class Component extends DCLogic {
     window.addEventListener('pointerdown', this._onUser, true);
     window.addEventListener('click', this._onClickCap, true);
     const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (window.__PROTO_AUTOPLAY && !calm && window.location.hash !== '#try') setTimeout(() => { if (!this._touring) this._startTour(); }, 900);
+    if (window.HXPreview && window.HXPreview.on) {
+      // preview: hx-preview.js starts the tour, and pauses it while the demo is out of view
+      setTimeout(() => window.HXPreview.hook({ start: () => this._startTour(), stop: () => this._stopTour(true), playing: () => !!this._touring }), 900);
+    } else if (window.__PROTO_AUTOPLAY && !calm && window.location.hash !== '#try') setTimeout(() => { if (!this._touring) this._startTour(); }, 900);
     this._sync();
   }
   componentDidUpdate() { this._sync(); }

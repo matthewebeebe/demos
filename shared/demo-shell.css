@@ -44,5 +44,8 @@ html:hover .ds-h,html:focus-within .ds-h,:fullscreen .ds-h{opacity:1}
 :fullscreen{--bg:#1d1c1a;--ink:#f2f2f2;--mute:#c8c8c8;--line:#6a6a6a;--btn:#2a2a2a}
 :fullscreen .ds-root{padding:24px 32px 20px}
 
+/* ?mode=preview: just the window */
+.ds-preview .ds-bar{display:none}
+
 @media (max-width:520px){.ds-t{font-size:16px;line-height:21px;min-height:21px}.ds-h{font-size:13px}.ds-bar{gap:12px}.ds-ctl button{width:36px;height:36px}}
 @media (prefers-reduced-motion:reduce){.ds-cursor{transition:none}}

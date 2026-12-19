@@ -127,7 +127,14 @@
     document.addEventListener('fullscreenchange',()=>{$('ds-fs').setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'View full screen');fit()});
 
     fit();
-    if(/#try$/.test(location.hash)){cfg.reset&&cfg.reset();stopTour()}else tour();
+    const HX=window.HXPreview;
+    if(HX&&HX.on){
+      /* preview: no caption or controls; hx-preview.js starts and pauses the tour */
+      document.documentElement.classList.add('ds-preview');fit();
+      cfg.reset&&cfg.reset();
+      HX.hook({start:()=>tour(),stop:()=>{run++;touring=false;cur.classList.remove('on')},playing:()=>touring});
+    }
+    else if(/#try$/.test(location.hash)){cfg.reset&&cfg.reset();stopTour()}else tour();
     return{setUrl,stopTour,tour,get scale(){return k}};
   }};
 })();
