@@ -1,0 +1,48 @@
+/* Demo shell: a browser-window stage that scales to fit, with a caption and controls underneath.
+   Shared by the desktop web-app demos (Compa, Cohart). Page params:
+   ?bg=none|rrggbb   background behind the demo (none = see-through)
+   ?ink=dark         dark caption and buttons, for a light page behind the demo */
+:root{--bg:#2e2c28;--ink:#f2f2f2;--mute:#c8c8c8;--line:#6a6a6a;--btn:#2a2a2a;--accent:#5b4bd6}
+html.inkdark{--ink:#22211e;--mute:#55524c;--line:#8f8b83;--btn:transparent}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;font:16px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button{font:inherit;color:inherit}
+
+.ds-root{position:absolute;inset:0;display:flex;flex-direction:column}
+.ds-stagewrap{flex:1;min-height:0;position:relative}
+.ds-stage{position:absolute;left:0;top:0;transform-origin:0 0}
+
+/* browser window */
+.ds-win{position:absolute;inset:0;border-radius:12px;overflow:hidden;background:#fff;color:#1c1c1c;box-shadow:0 1px 2px rgba(0,0,0,.12),0 12px 32px rgba(0,0,0,.12);border:1px solid rgba(0,0,0,.14)}
+.ds-chrome{height:44px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#ececec;border-bottom:1px solid #d6d6d6}
+.ds-dots{display:flex;gap:8px}
+.ds-dots i{width:12px;height:12px;border-radius:50%;background:#cfcfcf;display:block}
+.ds-url{flex:1;max-width:560px;height:28px;border-radius:14px;background:#fff;border:1px solid #d9d9d9;display:flex;align-items:center;padding:0 14px;font-size:13px;color:#666;gap:8px}
+.ds-url b{font-weight:400;color:#222}
+.ds-app{position:absolute;left:0;right:0;top:44px;bottom:0;overflow:hidden}
+
+/* cursor the tour drives */
+.ds-cursor{position:absolute;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:50;opacity:0;transition:opacity .25s;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.ds-cursor.on{opacity:1}
+.ds-cursor svg{display:block;width:22px;height:22px}
+.ds-cursor .ring{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--accent);opacity:0;transform:scale(.4)}
+.ds-cursor.click .ring{animation:ds-ring .45s ease-out}
+@keyframes ds-ring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.4)}}
+
+/* caption + controls */
+.ds-bar{flex:none;display:flex;align-items:center;gap:20px;padding:14px 4px 4px}
+.ds-cap{flex:1;min-width:0}
+.ds-t{font-size:19px;line-height:25px;font-weight:600;letter-spacing:-.01em;min-height:25px;text-wrap:balance;color:var(--ink)}
+.ds-h{font-size:14px;line-height:19px;color:var(--mute);margin-top:3px;min-height:19px;opacity:0;transition:opacity .25s}
+html:hover .ds-h,html:focus-within .ds-h,:fullscreen .ds-h{opacity:1}
+.ds-ctl{flex:none;display:flex;gap:8px}
+.ds-ctl button{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--btn);display:grid;place-items:center;cursor:pointer;padding:0;color:var(--ink)}
+.ds-ctl button:hover{border-color:var(--ink)}
+.ds-ctl button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ds-ctl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ds-ctl .fill{fill:currentColor;stroke:none}
+:fullscreen{--bg:#1d1c1a;--ink:#f2f2f2;--mute:#c8c8c8;--line:#6a6a6a;--btn:#2a2a2a}
+:fullscreen .ds-root{padding:24px 32px 20px}
+
+@media (max-width:520px){.ds-t{font-size:16px;line-height:21px;min-height:21px}.ds-h{font-size:13px}.ds-bar{gap:12px}.ds-ctl button{width:36px;height:36px}}
+@media (prefers-reduced-motion:reduce){.ds-cursor{transition:none}}
