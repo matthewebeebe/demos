@@ -63,11 +63,25 @@ html:hover .caph,html:focus-within .caph,:fullscreen .caph{opacity:1}
 .evtitle::placeholder{color:#6b6b6b}
 .evtitle:focus-visible{outline:2px solid #1c1c1c;outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ?look=hero: an out-of-focus backdrop behind the phone, like a product shot */
+.hx-bokeh{display:none}
+.hx-hero .hx-bokeh{display:block;position:fixed;inset:-80px;z-index:0;pointer-events:none;filter:blur(46px);
+  background:
+    radial-gradient(38% 46% at 14% 22%, #cbd66b 0%, rgba(203,214,107,0) 70%),
+    radial-gradient(30% 40% at 86% 18%, #e6e39a 0%, rgba(230,227,154,0) 70%),
+    radial-gradient(34% 44% at 80% 78%, #e9e2cf 0%, rgba(233,226,207,0) 72%),
+    radial-gradient(42% 50% at 20% 86%, #55612c 0%, rgba(85,97,44,0) 72%),
+    radial-gradient(26% 30% at 50% 50%, #9aa64c 0%, rgba(154,166,76,0) 75%),
+    linear-gradient(160deg, #8f9a4a 0%, #6c7636 45%, #3c3f26 100%)}
+html.hx-hero{clip-path:inset(0 round 14px)}
+.hx-hero [data-root]{position:relative;z-index:1}
 /* ?mode=preview: just the phone */
 .hx-preview .cap,.hx-preview .rst{display:none!important}
 </style>
 </head>
 <body>
+<div class="hx-bokeh" aria-hidden="true"></div>
+<script>if(/[?&]mode=preview(?:&|$)/.test(location.search)&&/[?&]look=hero(?:&|$)/.test(location.search))document.documentElement.classList.add('hx-hero')</script>
 <div id="app"></div>
 <template id="tpl">
 <div data-root="1" style="width:100%;min-height:100vh;background:#363636;display:flex;align-items:center;justify-content:center;overflow:hidden">
@@ -564,6 +578,18 @@ class Component extends DCLogic {
       // wide enough: captions sit beside the phone, above the two buttons; otherwise they go below it
       const w = window.innerWidth, h = window.innerHeight, PAD = 190;
       // ?mode=preview: only the phone itself (537 x 1011, starting 60 units into its frame), filling the space
+      // ?look=hero (with preview): the phone large and cropped below the screen, on a blurred backdrop
+      if (window.HXPreview && window.HXPreview.on && /[?&]look=hero(?:&|$)/.test(window.location.search)) {
+        const kh = Math.min(h * 0.94 / 690, w * 0.62 / 537);
+        box.removeAttribute('data-side');
+        ph.style.transform = 'scale(' + kh + ')';
+        ph.style.left = (-60 * kh) + 'px';
+        ph.style.top = (h * 0.06) + 'px';
+        ph.style.height = '1011px';
+        box.style.width = (537 * kh) + 'px';
+        box.style.height = h + 'px';
+        return;
+      }
       if (window.HXPreview && window.HXPreview.on) {
         const kp = Math.min(h / 1011, w / 537) * 0.98;
         box.removeAttribute('data-side');
