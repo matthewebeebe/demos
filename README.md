@@ -3,6 +3,7 @@
 Clickable design prototypes by Matthew Beebe, each a single self-contained page.
 
 - `webos-calendar/` — webOS calendar prototype
+- `cohart/` — Cohart art marketplace: `index.html` is the clickable demo, `tour.html` the self-running tour (shown for `?mode=preview`)
 
 ## Desktop demo template (Compa, Cohart)
 
