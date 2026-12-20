@@ -60,7 +60,8 @@
     },{capture:true,passive:t.indexOf('touch')<0?undefined:true});
   });
 
-  var css='.hxp{position:fixed;inset:0;z-index:2147483646;margin:0;padding:0;border:0;background:transparent;cursor:pointer;display:block;width:100%;height:100%;-webkit-tap-highlight-color:transparent}'
+  var css='html.hx-preview,html.hx-preview body{overflow:hidden}'
+   +'.hxp{position:fixed;inset:0;z-index:2147483646;margin:0;padding:0;border:0;background:transparent;cursor:pointer;display:block;width:100%;height:100%;-webkit-tap-highlight-color:transparent}'
    +'.hxp:focus{outline:none}.hxp:focus-visible{outline:3px solid #5b4bd6;outline-offset:-3px}'
    +'.hxp-pill{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;padding:9px 15px 9px 13px;border-radius:999px;background:#f4f2ec;color:#22211e;font:600 14px/18px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.005em;box-shadow:0 2px 6px rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.16);transition:transform .15s,background .15s}'
    +'.hxp-pill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
