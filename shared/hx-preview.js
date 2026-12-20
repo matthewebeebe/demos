@@ -74,6 +74,14 @@
     btn=document.createElement('button');btn.className='hxp'+(/[?&]ink=dark(?:&|$)/.test(location.search)?' hxp-dark':'');btn.type='button';btn.setAttribute('aria-label',go?'Read the case study':label);
     btn.innerHTML=nopill?'':'<span class="hxp-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v4M15 5h4v4M9 19H5v-4M15 19h4v-4"/></svg>'+label.replace(/[<&]/g,'')+'</span>';
     document.body.appendChild(btn);
+    /* a preview is a picture: the prototype under it is inert, so keyboards and screen readers never
+       land in its buttons, links or (for Numenor) the framed site's navigation */
+    var hush=function(el){if(el!==btn&&el.nodeType===1&&el.tagName!=='SCRIPT'&&el.tagName!=='STYLE'){el.inert=true;el.setAttribute('aria-hidden','true')}};
+    Array.prototype.forEach.call(document.body.children,hush);
+    new MutationObserver(function(ms){ms.forEach(function(m){Array.prototype.forEach.call(m.addedNodes,hush)})}).observe(document.body,{childList:true});
+    /* when the page has its own link or button for this demo (pill=0, or go=), the preview is purely
+       decorative: no tab stop, nothing announced. Otherwise it is one button, "Open the demo". */
+    if(nopill){btn.tabIndex=-1;btn.setAttribute('aria-hidden','true')}
   }
   if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount);
 
