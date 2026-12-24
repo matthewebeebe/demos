@@ -18,6 +18,9 @@ button{font-family:inherit;cursor:pointer}
 .card:hover .brico{background:#F6F5FB}
 button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
 #host{position:absolute;inset:0;overflow:auto;background:#fff;scrollbar-width:thin}
+/* the left nav stays the height of the window and in place while the page scrolls, so Settings is always at the bottom left */
+#host{container-type:size}
+#host nav[aria-label="Main"]{position:sticky;top:0;align-self:flex-start;height:100cqh;overflow-y:auto}
 </style>
 </head>
 <body>
