@@ -49,12 +49,30 @@
     const setUrl=u=>{const i=u.indexOf('/');$('ds-url').innerHTML='<span>'+(i<0?'<b>'+u+'</b>':'<b>'+u.slice(0,i)+'</b>'+u.slice(i))+'</span>'};
     setUrl(cfg.url||'');
 
-    /* scale the window to fit */
+    /* scale the window to fit. Two layouts: caption under the window, or, when the space is wide enough
+       that the window comes out larger that way, caption and buttons beside it at the bottom right */
     let k=1;
+    const root=document.querySelector('.ds-root'),barEl=document.querySelector('.ds-bar');
+    const BARH=72,GAP=28;
     const fit=()=>{
-      const w=wrap.clientWidth,h=wrap.clientHeight;
-      k=Math.min(w/W,h/FH);
-      stage.style.transform=`translate(${(w-W*k)/2}px,${(h-FH*k)/2}px) scale(${k})`;
+      const preview=document.documentElement.classList.contains('ds-preview');
+      const wasSide=root.classList.contains('ds-side');
+      const w=wrap.clientWidth,total=wrap.clientHeight+(wasSide||preview?0:barEl.offsetHeight);
+      const barW=Math.round(Math.min(300,Math.max(190,w*0.17)));
+      const kStack=Math.min(w/W,(total-(preview?0:BARH))/FH),kSide=Math.min((w-barW-GAP)/W,total/FH);
+      const side=!preview&&w>=820&&kSide>kStack;
+      if(side!==wasSide){root.classList.toggle('ds-side',side)}
+      const h=side||preview?total:wrap.clientHeight;
+      k=side?kSide:Math.min(w/W,h/FH);
+      let x=(w-W*k)/2;const y=(h-FH*k)/2;
+      if(side){
+        /* window centred when the caption fits in the margin beside it, otherwise the pair is centred */
+        if(x<barW+GAP)x=(w-barW-GAP-W*k)/2;
+        barEl.style.width=barW+'px';
+        barEl.style.left=(wrap.offsetLeft+x+W*k+GAP)+'px';
+        barEl.style.bottom=(root.clientHeight-wrap.offsetTop-h+y+Math.round(26*Math.min(1,k*1.4)))+'px';
+      }else{barEl.style.width=barEl.style.left=barEl.style.bottom=''}
+      stage.style.transform=`translate(${x}px,${y}px) scale(${k})`;
       report();
     };
     /* tell a host page (with the hx-height listener) how tall to be: the window at full width plus the caption bar */
@@ -65,7 +83,7 @@
       const h=Math.ceil(innerWidth*FH/W+bar.offsetHeight+4);
       if(Math.abs(h-lastH)>1){lastH=h;parent.postMessage({type:'hx-height',h:h},'*')}
     };
-    new ResizeObserver(fit).observe(wrap);addEventListener('resize',fit);
+    new ResizeObserver(fit).observe(wrap);new ResizeObserver(fit).observe(root);addEventListener('resize',fit);
 
     /* tour runner */
     let run=0,touring=false,cx=W*0.6,cy=H*0.7;

@@ -1,4 +1,5 @@
-/* Demo shell: a browser-window stage that scales to fit, with a caption and controls underneath.
+/* Demo shell: a browser-window stage that scales to fit, with a caption and controls underneath,
+   or beside the window at its bottom right when the space is wide.
    Shared by the desktop web-app demos (Compa, Cohart). Page params:
    ?bg=none|rrggbb   background behind the demo (none = see-through)
    ?ink=dark         dark caption and buttons, for a light page behind the demo */
@@ -46,6 +47,14 @@ html:hover .ds-h,html:focus-within .ds-h,:fullscreen .ds-h{opacity:1}
 .ds-ctl .fill{fill:currentColor;stroke:none}
 :fullscreen{--bg:#1d1c1a;--ink:#f2f2f2;--mute:#c8c8c8;--line:#6a6a6a;--btn:#2a2a2a}
 :fullscreen .ds-root{padding:24px 32px 20px}
+
+/* wide spaces: caption and buttons beside the window, at its bottom right (demo-shell.js adds .ds-side and places the bar) */
+.ds-side .ds-bar{position:absolute;display:block;padding:0}
+.ds-side .ds-bar::before{display:none}
+.ds-side .ds-cap{text-align:left}
+.ds-side .ds-t{font-size:clamp(21px,2.1vw,30px);line-height:1.2;font-weight:700;letter-spacing:-.015em;min-height:0;text-wrap:pretty}
+.ds-side .ds-h{font-size:14px;line-height:20px;margin-top:10px;min-height:0;opacity:1}
+.ds-side .ds-ctl{margin-top:22px;justify-content:flex-start;justify-self:start}
 
 /* ?mode=preview: just the window */
 .ds-preview .ds-bar{display:none}
