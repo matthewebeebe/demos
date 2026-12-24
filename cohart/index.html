@@ -3,28 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cohart — clickable prototype</title>
+<title>Cohart — rooms, search and room preview</title>
+<meta name="description" content="A self-running demo of the Cohart prototype: try art in a room, search in plain words, and preview a work on your wall. Click anywhere to try it yourself.">
 <script>
 /* ?mode=preview shows the self-running tour; without it, this is the full clickable demo */
 if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html' + location.search);
 </script>
 <script src="../shared/hx-preview.js"></script>
-<script>
-/* ?bg=none (default) or ?bg=rrggbb sets the page behind the window */
-(function(){var m=/[?&]bg=([0-9a-fA-F]{6})(?:&|$)/.exec(location.search);if(m)document.documentElement.style.background='#'+m[1];})();
-</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../shared/demo-shell.css?v=3">
 <style>
-  html,body{margin:0;padding:0;background:transparent;overflow:hidden}
-  #fit{position:relative;width:100%}
-  #stage{position:absolute;left:0;top:0;width:1280px;height:820px;transform-origin:0 0;font-family:Inter,system-ui,sans-serif;color:#111}
-  .win{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(30,24,16,.18),0 2px 8px rgba(30,24,16,.10);border:1px solid #d9d6d0}
-  .chrome{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#f3f2ef;border-bottom:1px solid #e4e2de}
-  .dot{width:11px;height:11px;border-radius:50%;background:#d6d3ce}
-  .url{margin-left:14px;flex:0 1 420px;height:24px;border-radius:999px;background:#fff;border:1px solid #e4e2de;font-size:12px;color:#6b6862;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden}
-  .view{position:absolute;left:0;right:0;top:41px;bottom:0;overflow:hidden;background:#fff}
+  /* the prototype's own styles assume the browser defaults, so undo the shell's border-box and text settings inside it */
+  :where(#app,#app *){box-sizing:content-box}
+  #app{font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:normal;color:#111;background:#fff}
   .screen{position:absolute;inset:0;transition:opacity .45s ease, transform .45s ease;background:#fff}
   .screen.off{opacity:0;pointer-events:none;transform:translateX(18px)}
 
@@ -212,15 +205,10 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
   .bar:hover{background-image:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,.25))}
   .empty{grid-column:1/-1;padding:60px 0;text-align:center;color:#6b6862;font-size:15px}
   .tok svg{border-radius:50%}
-  #fit{max-width:none}
 </style>
 </head>
 <body>
-<div id="fit">
-<div id="stage">
-  <div class="win">
-    <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url" id="url">cohart.com</span></div>
-    <div class="view">
+<div id="app">
 
       <!-- HOME -->
       <div class="screen" id="sHome">
@@ -316,22 +304,16 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
         </div>
       </div>
 
-    </div>
     <div id="veil"></div>
-  </div>
-    </div>
 </div>
+<script src="../shared/demo-shell.js?v=3"></script>
 
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  document.documentElement.style.overflow = document.body.style.overflow = 'auto';
-  const stage = $('stage'), fit = $('fit');
-  const W0 = 1280, H0 = 820;
-  // fit the whole window in the viewport (width and height)
-  const k = () => Math.min(fit.clientWidth / W0, (innerHeight - 8) / H0);
-  function scale(){ const s = k(); stage.style.transform = 'scale(' + s + ')'; stage.style.left = Math.max(0, (fit.clientWidth - W0 * s) / 2) + 'px'; fit.style.height = (H0 * s) + 'px'; }
-  addEventListener('resize', scale); scale();
+  /* the address bar belongs to the demo shell */
+  let shell = null, curUrl = 'cohart.com', searchUrl = 'cohart.com/search';
+  const setUrl = (u) => { curUrl = u; if (shell) shell.setUrl(u); };
 
   /* ---------- data (from the prototype) ---------- */
   const SCENES = [
@@ -390,7 +372,7 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
   }
 
   /* ---------- screens ---------- */
-  function screen(id, url){ S.screen = id; ['sHome','sSearch','sDetail'].forEach((s) => $(s).classList.toggle('off', s !== id)); $('url').textContent = url; }
+  function screen(id, url){ S.screen = id; ['sHome','sSearch','sDetail'].forEach((s) => $(s).classList.toggle('off', s !== id)); setUrl(url); }
 
   /* ---------- HOME ---------- */
   const dRooms = $('dRooms'), dArts = $('dArts');
@@ -571,12 +553,80 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
     $('q3').value = S.query;
     screen('sDetail', 'cohart.com/art/' + w.t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, ''));
   }
-  $('back').addEventListener('click', () => { if (S.from === 'search') screen('sSearch', $('url').dataset.search || 'cohart.com/search'); else goHome(); });
+  $('back').addEventListener('click', () => { if (S.from === 'search') screen('sSearch', searchUrl); else goHome(); });
   // remember the search url for Back
   const _screen = screen;
-  screen = function(id, url){ if (id === 'sSearch') $('url').dataset.search = url; _screen(id, url); };
+  screen = function(id, url){ if (id === 'sSearch') searchUrl = url; _screen(id, url); };
 
   searchRender(false);
+
+  /* ---------- demo shell: self-running tour that drives the prototype above ---------- */
+  function reset(){
+    Object.assign(S, {screen:'home', room:0, homeArt:0, work:null, from:'home', view:'full', query:'', tokens:[], min:0, max:MAXP,
+                      minW:12, minH:12, maxW:48, maxH:36, fromPrice:false, fromSize:false, searched:false});
+    ['q1','q2','q3'].forEach((id) => { $(id).value = ''; });
+    $('tip').classList.remove('on'); pick.classList.remove('drag');
+    searchRender(false);
+    $('heroRv').innerHTML = ''; showRoom($('heroRv'), 'hero', 0, HOME_ARTS[0], false); homeRender(false);
+    goHome();
+    $('veil').classList.remove('on');
+  }
+  /* an element's box in app pixels */
+  const box = (el) => { const a = $('app').getBoundingClientRect(), r = el.getBoundingClientRect(), k = shell.scale; return {x:(r.left - a.left) / k, y:(r.top - a.top) / k, w:r.width / k, h:r.height / k}; };
+  shell = DemoShell.start({
+    width:1280, height:779, url:'cohart.com',
+    reset: reset,
+    onTakeover(){ $('veil').classList.remove('on'); pick.classList.remove('drag'); },
+    async tour(t){
+      await t.sleep(900);
+      /* HOME: rooms, then art */
+      await t.say('See art in a real room.');
+      await t.sleep(700);
+      for (const i of [1, 4]) { await t.click(dRooms.children[i], 700); await t.sleep(1500); }
+      await t.say('Swap the art without leaving the room.');
+      for (const i of [1, 2, 5]) { await t.click(dArts.children[i], 600); await t.sleep(1500); }
+
+      /* SEARCH: plain words become filters */
+      await t.say('Search the way you’d say it.');
+      await t.click($('q1'), 900);
+      const text = 'large blue landscape under $30K';
+      for (let i = 1; i <= text.length; i++) { $('q1').value = text.slice(0, i); await t.sleep(i < 6 ? 75 : 50); }
+      await t.sleep(350);
+      await t.click(document.querySelector('[data-go="q1"]'), 450);
+      await t.say('Your words set the price and size filters.');
+      await t.sleep(2400);
+
+      await t.say('See how many works match at each price.');
+      await t.move(bars[2], 800);
+      showTip(2); bars[2].classList.add('hov');
+      await t.sleep(1900);
+      $('tip').classList.remove('on'); bars[2].classList.remove('hov');
+
+      await t.say('Drag to fine-tune the size.');
+      const pr = box($('pin'));
+      pick.classList.add('drag');
+      await t.drag($('hmin'), {x:pr.x + pr.w * 36 / 48, y:pr.y + pr.h * 20 / 36}, 1200, (x) => {
+        S.minW = clamp((x - pr.x) / pr.w * 48, 30, 36); S.minH = 20; S.fromSize = false; searchRender(false);
+      });
+      pick.classList.remove('drag');
+      await t.sleep(1200);
+
+      /* DETAIL: close-up, then on the wall */
+      await t.say('Open a work for a closer look.');
+      await t.click(tiles[3], 900);
+      await t.sleep(1300);
+      await t.click(TH[1], 800);
+      await t.sleep(1700);
+      await t.say('Then hang it on the wall, in any room.');
+      await t.click(TH[2], 800);
+      await t.sleep(2400);
+      for (const i of [2, 4]) { await t.click(RB[i], 650); await t.sleep(1700); }
+      await t.sleep(1200);
+      $('veil').classList.add('on');
+      await t.sleep(700);
+    }
+  });
+  shell.setUrl(curUrl);
 })();
 </script>
 </body>
