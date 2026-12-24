@@ -485,7 +485,7 @@ class Component extends DCLogic {
       ['candidates', 'Candidates', 'M7 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 17c0-3 2.2-5 5-5s5 2 5 5M14 8a2.4 2.4 0 1 0 0-4.8M15 12c2 .4 3 2 3 5'],
       ['searches', 'Active searches', 'M3 7h14v9H3zM7 7V5h6v2']
     ];
-    const settingsDef = ['settings', 'Settings', 'M10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM10 2v2M10 16v2M2 10h2M16 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4'];
+    const settingsDef = ['settings', 'Settings', 'M8.76 4.64L8.96 2.07L11.04 2.07L11.24 4.64A5.5 5.5 0 0 1 12.91 5.34L14.87 3.65L16.35 5.13L14.66 7.09A5.5 5.5 0 0 1 15.36 8.76L17.93 8.96L17.93 11.04L15.36 11.24A5.5 5.5 0 0 1 14.66 12.91L16.35 14.87L14.87 16.35L12.91 14.66A5.5 5.5 0 0 1 11.24 15.36L11.04 17.93L8.96 17.93L8.76 15.36A5.5 5.5 0 0 1 7.09 14.66L5.13 16.35L3.65 14.87L5.34 12.91A5.5 5.5 0 0 1 4.64 11.24L2.07 11.04L2.07 8.96L4.64 8.76A5.5 5.5 0 0 1 5.34 7.09L3.65 5.13L5.13 3.65L7.09 5.34A5.5 5.5 0 0 1 8.76 4.64ZM12.5 10a2.5 2.5 0 1 0-5 0a2.5 2.5 0 1 0 5 0Z'];
     const mk = (x) => ({ label: x[1], icon: x[2], go: to({ page: x[0], sel: null, ss: null }), style: navStyle(s.page === x[0]) });
     const nav = navDefs.map(mk);
     const settings = mk(settingsDef);
