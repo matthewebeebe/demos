@@ -31,17 +31,18 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .phone::before{content:"";position:absolute;left:50%;top:30px;width:56px;height:6px;margin-left:-28px;border-radius:3px;background:#2a2b2d}
 .phone::after{content:"";position:absolute;left:50%;bottom:16px;width:52px;height:52px;margin-left:-26px;border-radius:50%;border:2px solid #3a3b3d}
 .screen{position:relative;width:375px;height:667px;overflow:hidden;background:#fff;font-family:Ubuntu,system-ui,sans-serif;color:#222}
-.side{position:absolute;left:calc(100% + 32px);top:50%;width:270px;font-family:Inter,system-ui,sans-serif}
-.btns{position:absolute;left:0;top:-72px;display:flex;flex-direction:column;gap:12px}
-.cap{position:absolute;left:0;bottom:92px;width:270px}
-.cap .t{font-size:24px;line-height:30px;font-weight:600;letter-spacing:-.01em;color:#f2f2f2;min-height:30px;text-wrap:balance}
+/* beside the phone: caption, then the buttons in a row, at the phone's bottom right */
+.side{position:absolute;left:calc(100% + 32px);bottom:28px;width:270px;font-family:Inter,system-ui,sans-serif}
+.btns{display:flex;gap:8px;margin-top:22px}
+.cap{width:270px}
+.cap .t{font-size:26px;line-height:31px;font-weight:700;letter-spacing:-.01em;color:#f2f2f2;min-height:30px;text-wrap:balance}
 .cap .h{font-size:15px;line-height:21px;color:#c8c8c8;margin-top:10px;min-height:21px}
 .fit.below{margin-bottom:132px}
-.fit.below .side{left:0;top:calc(100% + 12px);width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.fit.below .side{left:0;top:calc(100% + 12px);bottom:auto;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
 .fit.below .cap{position:static;width:auto}
-.fit.below .cap .t{font-size:19px;line-height:25px;min-height:25px}
+.fit.below .cap .t{font-size:19px;line-height:25px;min-height:25px;font-weight:600}
 .fit.below .cap .h{margin-top:3px;font-size:14px;line-height:19px}
-.fit.below .btns{position:static;flex-direction:row;margin-top:10px}
+.fit.below .btns{margin-top:10px}
 body.lite .ico{background:#2a2a2a;border-color:#6a6a6a;color:#e6e6e6}
 body.lite .ico:hover{border-color:#bdbdbd;color:#fff}
 body.lite .phone{border-color:#5c5d60}
@@ -53,7 +54,7 @@ html.inkdark .ico:hover{border-color:#22211e;color:#000}
 html.inkdark .ico:focus-visible{outline-color:#22211e}
 /* the hint under the caption shows only while the pointer is over the demo (or it has focus, or is full screen) */
 .cap .h{opacity:0;transition:opacity .25s}
-html:hover .cap .h,html:focus-within .cap .h,:fullscreen .cap .h{opacity:1}
+html:hover .cap .h,html:focus-within .cap .h,:fullscreen .cap .h,.fit:not(.below) .cap .h{opacity:1}
 #tdot{position:fixed;left:0;top:0;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.6);border:2px solid #1c1c1c;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 8px rgba(0,0,0,.4);pointer-events:none;opacity:0;z-index:99;transform:translate(200px,300px)}
 #tdot.p{background:rgba(28,28,28,.55);box-shadow:0 0 0 7px rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.4)}
 .ico{width:40px;height:40px;display:grid;place-items:center;color:#d4d4d4;background:#161618;border:1px solid #2e2f31;border-radius:50%;transition:border-color .15s}

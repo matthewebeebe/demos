@@ -44,11 +44,15 @@ button{font-family:inherit;cursor:pointer}
 [data-mscroll]::-webkit-scrollbar{display:none}
 .tdot.dotp{background:rgba(28,28,28,0.55) !important;box-shadow:0 0 0 7px rgba(255,255,255,0.45),0 2px 8px rgba(0,0,0,0.4) !important}
 .cap{position:absolute;left:0;top:1006px;width:657px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;pointer-events:none}
-[data-side="1"] .cap{left:572px;top:auto;bottom:565px;width:320px;height:auto;align-items:flex-start;justify-content:flex-end;gap:12px;text-align:left}
+[data-side="1"] .cap{left:572px;top:auto;bottom:122px;width:320px;height:auto;align-items:flex-start;justify-content:flex-end;gap:12px;text-align:left}
 .capt{text-wrap:balance;min-height:42px;font-size:34px;font-weight:600;line-height:42px;letter-spacing:-0.01em;color:#f2f2f2}
 .caph{font-size:23px;line-height:30px;color:#c8c8c8}
-[data-side="1"] .capt{font-size:32px;line-height:38px;min-height:38px;letter-spacing:-0.01em}
-[data-side="1"] .caph{font-size:19px;line-height:26px}
+[data-side="1"] .capt{font-size:36px;line-height:43px;min-height:43px;font-weight:700;letter-spacing:-0.015em}
+[data-side="1"] .caph{font-size:20px;line-height:28px;opacity:1}
+/* beside the phone: the three buttons in a row under the caption, at the phone's bottom right */
+[data-side="1"] .rst{top:912px!important;width:56px!important;height:56px!important;border-radius:28px!important}
+[data-side="1"] .rst+.rst{left:640px!important}
+[data-side="1"] .rst+.rst+.rst{left:708px!important}
 /* ?ink=dark: caption and buttons for a light page behind the demo */
 .inkdark .capt{color:#22211e}.inkdark .caph{color:#55524c}
 .inkdark .rst{background:transparent !important;border-color:#8f8b83 !important;color:#2e2c28 !important}
