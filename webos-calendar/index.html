@@ -67,7 +67,7 @@ html:hover .caph,html:focus-within .caph,:fullscreen .caph{opacity:1}
 .evtitle::placeholder{color:#6b6b6b}
 .evtitle:focus-visible{outline:2px solid #1c1c1c;outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* ?look=hero: an out-of-focus backdrop behind the phone, like a product shot */
+/* ?look=hero: an out-of-focus backdrop behind the phone, like a product shot (in the preview and in the full demo) */
 .hx-bokeh{display:none}
 html.hx-hero{background:#d6d5b4 !important}
 .hx-hero .hx-bokeh{display:block;position:fixed;inset:-220px;z-index:0;pointer-events:none;filter:blur(46px);
@@ -75,10 +75,15 @@ html.hx-hero{background:#d6d5b4 !important}
     radial-gradient(40% 34% at 78% 8%, #c8d61a 0%, rgba(196,210,30,0) 70%),
     radial-gradient(30% 26% at 26% 12%, #b3be2a 0%, rgba(179,190,42,0) 70%),
     radial-gradient(22% 20% at 92% 30%, #96a22b 0%, rgba(150,162,43,0) 70%),
-    radial-gradient(18% 22% at 8% 56%, #6b6044 0%, rgba(107,96,68,0) 72%),
-    radial-gradient(36% 34% at 86% 64%, #eae4ce 0%, rgba(234,228,206,0) 72%),
+    radial-gradient(20% 22% at 10% 50%, rgba(111,170,160,.85) 0%, rgba(111,170,160,0) 72%),
+    radial-gradient(26% 22% at 84% 56%, rgba(240,193,142,.9) 0%, rgba(240,193,142,0) 72%),
+    radial-gradient(22% 18% at 30% 76%, rgba(214,160,150,.7) 0%, rgba(214,160,150,0) 72%),
     radial-gradient(34% 30% at 22% 36%, #d5d69f 0%, rgba(213,214,159,0) 72%),
-    linear-gradient(180deg, #c2cd2c 0%, #cdd27a 26%, #dedbc0 58%, #e6e2d0 100%)}
+    radial-gradient(40% 26% at 72% 96%, #8f9a4c 0%, rgba(143,154,76,0) 72%),
+    radial-gradient(30% 24% at 12% 95%, #73835f 0%, rgba(115,131,95,0) 72%),
+    linear-gradient(180deg, #c2cd2c 0%, #cdd27a 24%, #e2dec2 50%, #cfcc9e 78%, #b3b57a 100%)}
+/* a hairline keeps the backdrop's edge clear where its colours come close to the page behind */
+html.hx-hero::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(46,44,40,.14)}
 .hx-hero [data-root]{position:relative;z-index:1}
 /* ?mode=preview: just the phone */
 .hx-preview .cap,.hx-preview .rst{display:none!important}
@@ -86,7 +91,7 @@ html.hx-hero{background:#d6d5b4 !important}
 </head>
 <body>
 <div class="hx-bokeh" aria-hidden="true"></div>
-<script>if(/[?&]mode=preview(?:&|$)/.test(location.search)&&/[?&]look=hero(?:&|$)/.test(location.search))document.documentElement.classList.add('hx-hero')</script>
+<script>if(/[?&]look=hero(?:&|$)/.test(location.search))document.documentElement.classList.add('hx-hero')</script>
 <div id="app"></div>
 <template id="tpl">
 <div data-root="1" style="width:100%;min-height:100vh;background:#363636;display:flex;align-items:center;justify-content:center;overflow:hidden">
@@ -627,8 +632,15 @@ class Component extends DCLogic {
       st.textContent = 'html,body,[data-root],[data-phone]{background:' + (/^[0-9a-f]{6}$/i.test(bg) ? '#' + bg : 'transparent') + ' !important}';
       document.head.appendChild(st);
     }
+    // ?look=hero: the blurred backdrop shows behind the phone, so the phone's own surround is see-through and the caption goes dark
+    const heroLook = /[?&]look=hero(?:&|$)/.test(window.location.search);
+    if (heroLook && !document.querySelector('style[data-hero]')) {
+      const st = document.createElement('style'); st.setAttribute('data-hero', '1');
+      st.textContent = 'body,[data-root],[data-phone]{background:transparent !important}';
+      document.head.appendChild(st);
+    }
     // ?ink=dark: the caption and buttons go dark, for a light page behind the demo
-    if (/[?&]ink=dark(?:&|$)/.test(window.location.search)) document.documentElement.classList.add('inkdark');
+    if (heroLook || /[?&]ink=dark(?:&|$)/.test(window.location.search)) document.documentElement.classList.add('inkdark');
     this._onFs = () => { this.setState({ fs: !!document.fullscreenElement }); this._fit(); };
     document.addEventListener('fullscreenchange', this._onFs);
     this._fit();
