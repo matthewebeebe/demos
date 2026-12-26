@@ -681,6 +681,7 @@ class Component extends DCLogic {
     this._fit();
     // a real tap or click takes over from the self-running tour
     this._onUser = (e) => {
+      this._swallow = false;
       if (!e.isTrusted || !this._touring) return;
       if (e.target && e.target.closest && e.target.closest('[data-tourbtn],[data-fsbtn]')) return;
       e.stopPropagation();
@@ -854,7 +855,7 @@ class Component extends DCLogic {
         await reveal(fold);
         fold = onScreen('[data-ev]', (el) => /hours free\. Expand/.test(el.getAttribute('aria-label') || ''));
         await tap(fold, 1300);
-        const pill = onScreen('[data-ev]', (el) => /Close this gap/.test(el.getAttribute('aria-label') || ''));
+        const pill = onScreen('[data-ev]', (el) => /Close all free time/.test(el.getAttribute('aria-label') || ''));
         await tap(pill, 1000);
         // 3. days
         await say('Swipe to the next day.');
@@ -1218,6 +1219,7 @@ class Component extends DCLogic {
       window.addEventListener('pointercancel', up);
     };
     const dayDown = (e) => {
+      this._hold = (this._hold || 0) + 1;
       this._dragged = false;
       if (this._animating) return;
       if (e.target && e.target.tagName === 'INPUT') return;
@@ -1397,9 +1399,9 @@ class Component extends DCLogic {
           const ga = Math.ceil(end / 60) * 60, gb = Math.floor(bz[0] / 60) * 60;
           if (gb - ga >= 120) {
             const g = [ga, gb, dOff + ':' + ga + ':' + gb];
-            // a gap the person opened stays open (with a pill to close it); a move in progress unfolds everything
+            // a day's gaps open and close together (each with a pill to close them all); a move in progress unfolds everything
             if (expanded) { /* fully unfolded, no pills */ }
-            else if (s.openGaps.indexOf(g[2]) >= 0) opened.push(g);
+            else if (s.openGaps.indexOf(dOff) >= 0) opened.push(g);
             else gaps.push(g);
           }
         }
@@ -1425,6 +1427,21 @@ class Component extends DCLogic {
       };
       return { list: list, gaps: gaps, opened: opened, yOf: yOf, inGap: inGap, mOf: mOf };
     }
+    // While the whole day opens or closes, keep the middle of the tapped gap where it was on screen.
+    const holdGap = (g, holdFrom) => {
+      const sc = typeof document === 'undefined' ? null : document.querySelector('[data-day]');
+      if (!sc || s.naming) return;
+      const hb = sc.querySelectorAll('[data-hb]'), a = hb[g[0] / 60], b = hb[g[1] / 60];
+      if (!a || !b) return;
+      const mid = () => (a.offsetTop + b.offsetTop) / 2, run = this._hold = (this._hold || 0) + 1;
+      const at = holdFrom - sc.scrollTop, t0 = Date.now();
+      const step = () => {
+        if (this._hold !== run || !sc.isConnected) return;
+        sc.scrollTop = mid() - at;
+        if (Date.now() - t0 < 320) requestAnimationFrame(step);
+      };
+      step();
+    };
     const paneFor = (off, i) => {
       const DD = dayDate(off);
       const L = layoutFor(DD, s.expandDay === off);
@@ -1463,18 +1480,18 @@ class Component extends DCLogic {
         const n = (g[1] - g[0]) / 60;
         return {
           label: n + ' HRS FREE',
-          aria: n + ' hours free. Expand to add an event',
+          aria: n + ' hours free. Expand all free time',
           style: 'position:absolute;left:0;right:0;top:' + (L.yOf(g[0]) + 3) + 'px;height:' + (ACC - 6) + 'px;box-sizing:border-box;border:0;border-top:1px solid #6e6e6e;border-bottom:1px solid #6e6e6e;border-radius:0;padding:0 16px 0 0;display:flex;align-items:center;justify-content:flex-end;background:conic-gradient(from 225deg at 100% 50%, #2b2b2b 90deg, transparent 0) left top / 4px 8px repeat-y, conic-gradient(from 45deg at 0 50%, #2b2b2b 90deg, transparent 0) right top / 4px 8px repeat-y, repeating-linear-gradient(180deg, #f7f7f5 0, #dcdcd8 4px, #c2c2be 4px, #ededea 8px);z-index:1',
-          expand: () => { if (this._dragged) return; this.setState(merge(commitName(), { openGaps: s.openGaps.concat([g[2]]), animLayout: true })); }
+          expand: () => { if (this._dragged) return; this.setState(merge(commitName(), { openGaps: [off], animLayout: true })); holdGap(g, (L.yOf(g[0]) + L.yOf(g[1])) / 2 - 13); }
         };
       });
       const pills = L.opened.map((g) => {
         const n = (g[1] - g[0]) / 60;
         return {
           label: n + ' HRS FREE',
-          aria: n + ' hours free. Close this gap',
+          aria: n + ' hours free. Close all free time',
           style: 'position:absolute;right:12px;top:' + (L.yOf((g[0] + g[1]) / 2) - 15) + 'px;height:30px;box-sizing:border-box;border:1px solid #8f8f8b;border-radius:15px;background:#d3d3cf;padding:0 14px;font-size:11px;font-weight:700;letter-spacing:0.04em;color:#444444;display:flex;align-items:center;z-index:2',
-          close: () => { if (this._dragged) return; this.setState(merge(commitName(), { openGaps: s.openGaps.filter((x) => x !== g[2]), animLayout: true })); }
+          close: () => { if (this._dragged) return; this.setState(merge(commitName(), { openGaps: [], animLayout: true })); holdGap(g, (L.yOf(g[0]) + L.yOf(g[1])) / 2 - 13); }
         };
       });
       return { L: L, pills: pills, hours: hours, events: evs, gaps: gaps, style: 'position:absolute;left:' + (i * 360) + 'px;top:0;width:360px;height:100%' };
