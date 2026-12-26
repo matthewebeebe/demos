@@ -1168,7 +1168,14 @@ class Component extends DCLogic {
       if (nm && nm.name.trim()) this._pendingTopId = s.naming;
       return commitNameState();
     };
-    const commitNameState = () => s.naming ? { events: dropUnnamed(events, s.naming), naming: null, rename: false, shift: false, opt: false, expandDay: null, animLayout: true } : {};
+    const commitNameState = () => {
+      if (!s.naming) return {};
+      const nm = events.find((e) => e.id === s.naming);
+      const out = { events: dropUnnamed(events, s.naming), naming: null, rename: false, shift: false, opt: false, expandDay: null, animLayout: true };
+      // most of the time only one event is being added, so saving a new one folds the day again
+      if (nm && nm.name.trim() && !s.rename) out.openGaps = [];
+      return out;
+    };
     const setName = (id, val) => this.setState({ events: events.map((e) => e.id === id ? Object.assign({}, e, { name: val }) : e), shift: false, opt: false });
     const commitDay = (dir) => { this._resetTrack = true; this._animating = false; this.setState(merge(commitName(), { dayOff: s.dayOff + dir, slide: '', expandDay: null, openGaps: [], animLayout: false })); };
     const trackEl = () => {
@@ -1368,6 +1375,9 @@ class Component extends DCLogic {
         if (s.edit) { foldPicker(merge(merge(commit(), exit), pulse)); return; }
         const next = { view: 'day', detailId: null, slide: '', animLayout: false, expandDay: null, events: dropUnnamed(events, s.detailId) };
         if (ev) next.dayOff = dayDiff(ev.start);
+        // a new event finished on the details screen counts as saved too
+        if (ev && ev.name.trim() && this._fresh === ev.id) { next.openGaps = []; this._pendingTopId = ev.id; }
+        this._fresh = null;
         slideDetailOut();
         this.setState(merge(next, pulse)); return;
       }
@@ -1472,7 +1482,7 @@ class Component extends DCLogic {
             : 'border:1px solid ' + evC(e, 'l') + ';display:block;text-align:left;padding:4px 8px;font-size:17px;line-height:22px;color:' + (moving ? '#1c1c1c' : evC(e, 't')) + ';overflow:hidden;' + (moving ? 'background:#ffffff;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,0.4);cursor:grabbing' : 'background:' + evC(e, 'f') + ';z-index:1')),
           onChange: (x) => setName(e.id, x.target.value),
           onKey: (x) => { if (x.key === 'Enter') { x.preventDefault(); this.setState(commitName()); } },
-          info: () => { saveScroll(); this._focusTitle = true; this.setState({ view: 'detail', detailId: e.id, naming: null, shift: false, opt: false }); },
+          info: () => { saveScroll(); this._focusTitle = true; this._fresh = s.rename ? null : e.id; this.setState({ view: 'detail', detailId: e.id, naming: null, shift: false, opt: false }); },
           open: () => { if (this._dragged) return; saveScroll(); this.setState(merge(commitName(), { view: 'detail', detailId: e.id })); }
         };
       });
