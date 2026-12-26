@@ -850,7 +850,7 @@ class Component extends DCLogic {
         await key('Return');
         await sleep(1500);
         // 2. time compression
-        await say('Free time folds away. Tap a fold to open it.');
+        await say('Free time folds away. Tap to open the day.');
         let fold = onScreen('[data-ev]', (el) => /hours free\. Expand/.test(el.getAttribute('aria-label') || ''));
         await reveal(fold);
         fold = onScreen('[data-ev]', (el) => /hours free\. Expand/.test(el.getAttribute('aria-label') || ''));
