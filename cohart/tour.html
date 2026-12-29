@@ -309,13 +309,15 @@
   addEventListener('resize', scale); scale();
 
   /* ---------- data (from the prototype) ---------- */
+  /* art height on the wall, as % of the room's width: one value for every room, so a work keeps its size when the room changes */
+  const ART_H = 11;
   const SCENES = [
-    {src:'img/room-living.jpg',   label:'Living room',          cx:.5,   cy:.25,  W:28, H:10.5},
-    {src:'img/room-bedroom.jpg',  label:'Bedroom',              cx:.5,   cy:.28,  W:30, H:11.5},
-    {src:'img/room-dining.jpg',   label:'Dining room',          cx:.497, cy:.33,  W:28, H:14},
-    {src:'img/room-nook.jpg',     label:'Reading nook',         cx:.47,  cy:.285, W:26, H:12},
-    {src:'img/room-loft.jpg',     label:'Brick loft',           cx:.512, cy:.33,  W:28, H:14},
-    {src:'img/room-charcoal.jpg', label:'Charcoal living room', cx:.5,   cy:.30,  W:26, H:12},
+    {src:'img/room-living.jpg',   label:'Living room',          cx:.5,   cy:.25},
+    {src:'img/room-bedroom.jpg',  label:'Bedroom',              cx:.5,   cy:.28},
+    {src:'img/room-dining.jpg',   label:'Dining room',          cx:.497, cy:.33},
+    {src:'img/room-nook.jpg',     label:'Reading nook',         cx:.47,  cy:.285},
+    {src:'img/room-loft.jpg',     label:'Brick loft',           cx:.512, cy:.33},
+    {src:'img/room-charcoal.jpg', label:'Charcoal living room', cx:.5,   cy:.30},
   ];
   const ARTS = [
     {src:'img/klee-large.jpg', t:'Insula Dulcamara',  a:'Paul Klee',      p:'$10,000', r:1620/840},
@@ -355,7 +357,7 @@
     const L = document.createElement('div'); L.className = 'layer in' + (drop ? ' drop' : '');
     if (mode === 'hero') { L.style.left = '0'; L.style.width = '100%'; }
     else { const K = (1920 / 740) / 1.45; L.style.left = '50%'; L.style.width = (K * 100) + '%'; L.style.transform = 'translateX(-' + (sc.cx * 100) + '%)'; }
-    const w = Math.min(sc.W, sc.H * art.r) + 3.4;
+    const w = ART_H * art.r + 3.4;
     L.innerHTML = '<img src="' + sc.src + '" alt=""><span class="frame" style="left:' + (sc.cx * 100) + '%;top:' + (sc.cy * 100) + '%;width:' + w + 'cqw"><span><img src="' + art.src + '" alt=""></span></span>';
     return L;
   }

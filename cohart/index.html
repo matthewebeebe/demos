@@ -316,13 +316,15 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
   const setUrl = (u) => { curUrl = u; if (shell) shell.setUrl(u); };
 
   /* ---------- data (from the prototype) ---------- */
+  /* art height on the wall, as % of the room's width: one value for every room, so a work keeps its size when the room changes */
+  const ART_H = 11;
   const SCENES = [
-    {src:'img/room-living.jpg',   label:'Living room',          cx:.5,   cy:.25,  W:28, H:10.5},
-    {src:'img/room-bedroom.jpg',  label:'Bedroom',              cx:.5,   cy:.28,  W:30, H:11.5},
-    {src:'img/room-dining.jpg',   label:'Dining room',          cx:.497, cy:.33,  W:28, H:14},
-    {src:'img/room-nook.jpg',     label:'Reading nook',         cx:.47,  cy:.285, W:26, H:12},
-    {src:'img/room-loft.jpg',     label:'Brick loft',           cx:.512, cy:.33,  W:28, H:14},
-    {src:'img/room-charcoal.jpg', label:'Charcoal living room', cx:.5,   cy:.30,  W:26, H:12},
+    {src:'img/room-living.jpg',   label:'Living room',          cx:.5,   cy:.25},
+    {src:'img/room-bedroom.jpg',  label:'Bedroom',              cx:.5,   cy:.28},
+    {src:'img/room-dining.jpg',   label:'Dining room',          cx:.497, cy:.33},
+    {src:'img/room-nook.jpg',     label:'Reading nook',         cx:.47,  cy:.285},
+    {src:'img/room-loft.jpg',     label:'Brick loft',           cx:.512, cy:.33},
+    {src:'img/room-charcoal.jpg', label:'Charcoal living room', cx:.5,   cy:.30},
   ];
   const WORKS = [
     {id:1,  t:'Held Breath',        a:'Maya Okafor',    loc:'Lagos, Nigeria',       p:12400, w:16, h:20},
@@ -359,7 +361,7 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
     const L = document.createElement('div'); L.className = 'layer in';
     if (mode === 'hero') { L.style.left = '0'; L.style.width = '100%'; }
     else { const K = (1920 / 740) / 1.45; L.style.left = '50%'; L.style.width = (K * 100) + '%'; L.style.transform = 'translateX(-' + (sc.cx * 100) + '%)'; }
-    const w = Math.min(sc.W, sc.H * art.r) + 3.4;
+    const w = ART_H * art.r + 3.4;
     L.innerHTML = '<img src="' + sc.src + '" alt=""><span class="frame" style="left:' + (sc.cx * 100) + '%;top:' + (sc.cy * 100) + '%;width:' + w + 'cqw"><span><img src="' + art.big + '" alt="' + art.t + ' by ' + art.a + '"></span></span>';
     return L;
   }
@@ -435,9 +437,11 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
     b.addEventListener('mouseenter', () => showTip(i)); b.addEventListener('mouseleave', () => $('tip').classList.remove('on')); barsEl.appendChild(b); });
   const bars = [...barsEl.querySelectorAll('.bar')];
   function sizeFrac(){ return ((S.maxW - S.minW) * (S.maxH - S.minH)) / (36 * 24); }
+  /* works in one price bar, after the search words and size filter; the results total adds these up */
+  function barCount(i){ return Math.round(COUNTS[i] * Math.min(1, sizeFrac()) * (S.searched && S.tokens.length ? 0.32 : 1)); }
   function showTip(i){
     const tip = $('tip'), lo = i * 10, hi = lo + 10;
-    const n = Math.round(COUNTS[i] * Math.min(1, sizeFrac()) * (S.searched && S.tokens.length ? 0.32 : 1));
+    const n = barCount(i);
     tip.innerHTML = '<b>$' + lo + 'K–$' + hi + 'K</b><br>' + n.toLocaleString('en-US') + (S.searched ? ' match your search' : ' artworks');
     const b = bars[i]; const left = b.offsetLeft + b.offsetWidth + 8; tip.style.left = (i > 6 ? b.offsetLeft - 8 - 150 : left) + 'px'; tip.classList.add('on');
   }
@@ -511,8 +515,8 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
     const keep = WORKS.filter((w) => w.p >= S.min && w.p <= S.max && w.w >= S.minW && w.w <= S.maxW && w.h >= S.minH && w.h <= S.maxH);
     WORKS.forEach((w) => { tiles[w.id].style.display = keep.includes(w) ? '' : 'none'; });
     empty.style.display = keep.length ? 'none' : '';
-    const base = 48210 * (S.searched && S.tokens.length ? 0.32 : 1);
-    const total = keep.length ? Math.max(keep.length, Math.round(base * Math.min(1, sizeFrac()) * ((S.max - S.min) / MAXP) * 1.3)) : 0;
+    const inRange = COUNTS.reduce((sum, c, i) => sum + barCount(i) * clamp((Math.min(S.max, (i + 1) * 10000) - Math.max(S.min, i * 10000)) / 10000, 0, 1), 0);
+    const total = keep.length ? Math.max(keep.length, Math.round(inRange)) : 0;
     $('count').textContent = total.toLocaleString('en-US') + (total === 1 ? ' result' : ' results');
   }
 
