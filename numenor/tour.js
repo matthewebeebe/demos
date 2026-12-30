@@ -26,7 +26,8 @@
   const loaded=new Promise(r=>f.addEventListener('load',r,{once:true}));
   if(html){
     html=html.replace(/<head([^>]*)>/i,'<head$1><base href="'+SRC+'"><style>'+HIDE+'</style>');
-    f.srcdoc=html;
+    /* written in place, not via srcdoc: Safari can show "about:srcdoc" in the address bar after Back */
+    const d=f.contentDocument;d.open();d.write(html);d.close();
   }else f.src=SRC;
   await loaded;
 
