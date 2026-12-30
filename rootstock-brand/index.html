@@ -58,25 +58,24 @@ body{display:flex;flex-direction:column;overflow:hidden}
 <script>
 {
 const RATIO=3/4; /* stage height ÷ width: suits this mix of square and wide images */
-/* edit captions here: [image, label, description]; images are served from the Rootstock case study on bepragmattic.com */
-const IMG='https://images.squarespace-cdn.com/content/v1/61d389bf7da8252dc578c700/';
+/* edit captions here: [image, label, description]; images live in the images folder beside this file */
 const slides=[
- [IMG+'0e5c646a-9607-411d-8abf-a52fd3ec0810/Both+Rootstock+Logo+with+big+background%402x.jpg','The logos.','Engraved fruit with a ribbon wordmark.'],
- [IMG+'0319b9b4-054a-4dfa-9ba9-a7950602e338/Rootstock+Seasonal+Flyer+Collection.png','Seasonal flyers.','One reusable system for every new campaign.'],
- [IMG+'dc884667-ffa7-4d98-9bd3-00131b66897c/Pastel+Rootstock+Berry+Club+Flyer+Display.png','Event display.','“Don’t squash these berries!”—a Berry Club table at a squash club.'],
- [IMG+'2236b201-24aa-4bd3-ba74-c9a8c6ea02c5/Rootstock+apartment+add+grid.png','Ad for apartment communities.','Produce photography around the logo.'],
- [IMG+'3dd75467-e60b-457e-b69c-daa27d47e369/Box+of+Berries.png','Box of Berries.','Product art for a seasonal offer.'],
- [IMG+'23af66be-592e-45b0-baea-2c134bb61fb5/yard+sign.png','Yard signs.','Marking each pickup location.'],
- [IMG+'745598e5-c1ac-47a2-99c2-f06cd0bb9668/little+van.png','The delivery van.',''],
- [IMG+'62fc32ad-d8f6-48a7-aaaa-c9a0cee333e1/pick+up+point.png','Pickup day.','Branded boxes, labeled and ready.']
+ ['images/both-rootstock-logo-with-big-background.jpg','The logos.','Engraved fruit with a ribbon wordmark.'],
+ ['images/rootstock-seasonal-flyer-collection.jpg','Seasonal flyers.','One reusable system for every new campaign.'],
+ ['images/pastel-rootstock-berry-club-flyer-display.jpg','Event display.','“Don’t squash these berries!”—a Berry Club table at a squash club.'],
+ ['images/rootstock-apartment-add-grid.jpg','Ad for apartment communities.','Produce photography around the logo.'],
+ ['images/box-of-berries.jpg','Box of Berries.','Product art for a seasonal offer.'],
+ ['images/yard-sign.webp','Yard signs.','Marking each pickup location.'],
+ ['images/little-van.webp','The delivery van.',''],
+ ['images/pick-up-point.webp','Pickup day.','Branded boxes, labeled and ready.']
 ];
 const q=location.search;
 const bg=(/[?&]bg=([0-9a-fA-F]{6}|none|transparent)(?:&|$)/.exec(q)||[])[1];
 if(bg)document.documentElement.style.setProperty('--bg',/^[0-9a-f]{6}$/i.test(bg)?'#'+bg:'transparent');
 if(/[?&]ink=dark(?:&|$)/.test(q))document.documentElement.classList.add('inkdark');
 const $=id=>document.getElementById(id),track=$('track');
-track.innerHTML=slides.map((s,i)=>`<div class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${slides.length}"><button aria-label="View full screen"><img src="${s[0]}?format=1500w" alt="${(s[1]+' '+s[2]).replace(/"/g,'&quot;')}"></button></div>`).join('');
-$('thumbs').innerHTML=slides.map((s,i)=>`<button data-i="${i}" aria-label="Slide ${i+1}: ${s[1].replace(/"/g,'&quot;')}"><img src="${s[0]}?format=300w" alt=""></button>`).join('');
+track.innerHTML=slides.map((s,i)=>`<div class="slide" role="group" aria-roledescription="slide" aria-label="${i+1} of ${slides.length}"><button aria-label="View full screen"><img src="${s[0]}" alt="${(s[1]+' '+s[2]).replace(/"/g,'&quot;')}"></button></div>`).join('');
+$('thumbs').innerHTML=slides.map((s,i)=>`<button data-i="${i}" aria-label="Slide ${i+1}: ${s[1].replace(/"/g,'&quot;')}"><img src="${s[0]}" alt=""></button>`).join('');
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 let cur=0;
 const show=()=>{
