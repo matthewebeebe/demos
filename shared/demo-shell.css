@@ -56,6 +56,13 @@ html:hover .ds-h,html:focus-within .ds-h,:fullscreen .ds-h{opacity:1}
 .ds-side .ds-h{font-size:14px;line-height:20px;margin-top:10px;min-height:0;opacity:1}
 .ds-side .ds-ctl{margin-top:22px;justify-content:flex-start;justify-self:start}
 
+/* a phone held sideways: the same side layout, smaller */
+.ds-short .ds-t{font-size:17px;line-height:1.22}
+.ds-short .ds-h{font-size:12px;line-height:16px;margin-top:6px}
+.ds-short .ds-ctl{margin-top:12px;gap:6px}
+.ds-short .ds-ctl button{width:34px;height:34px}
+.ds-short .ds-ctl svg{width:16px;height:16px}
+
 /* ?mode=preview: just the window */
 .ds-preview .ds-bar{display:none}
 

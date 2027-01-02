@@ -58,19 +58,24 @@
       const preview=document.documentElement.classList.contains('ds-preview');
       const wasSide=root.classList.contains('ds-side');
       const w=wrap.clientWidth,total=wrap.clientHeight+(wasSide||preview?0:barEl.offsetHeight);
-      const barW=Math.round(Math.min(300,Math.max(190,w*0.17)));
-      const kStack=Math.min(w/W,(total-(preview?0:BARH))/FH),kSide=Math.min((w-barW-GAP)/W,total/FH);
-      const side=!preview&&w>=820&&kSide>kStack;
+      /* a short, wide space (a phone held sideways) also puts the caption beside the window, in a compact size */
+      const short=total<440,GAPS=short?16:GAP;
+      let barW=Math.round(Math.min(300,Math.max(short?150:190,w*0.17)));
+      /* when the window is limited by height, the caption takes the spare width (up to its maximum) */
+      if(short)barW=Math.round(Math.min(260,Math.max(barW,w-W*total/FH-GAPS-8)));
+      const kStack=Math.min(w/W,(total-(preview?0:BARH))/FH),kSide=Math.min((w-barW-GAPS)/W,total/FH);
+      const side=!preview&&(w>=820||(short&&w>=480))&&kSide>kStack;
       if(side!==wasSide){root.classList.toggle('ds-side',side)}
+      root.classList.toggle('ds-short',side&&short);
       const h=side||preview?total:wrap.clientHeight;
       k=side?kSide:Math.min(w/W,h/FH);
       let x=(w-W*k)/2;const y=(h-FH*k)/2;
       if(side){
         /* window centred when the caption fits in the margin beside it, otherwise the pair is centred */
-        if(x<barW+GAP)x=(w-barW-GAP-W*k)/2;
+        if(x<barW+GAPS)x=(w-barW-GAPS-W*k)/2;
         barEl.style.width=barW+'px';
-        barEl.style.left=(wrap.offsetLeft+x+W*k+GAP)+'px';
-        barEl.style.bottom=(root.clientHeight-wrap.offsetTop-h+y+Math.round(26*Math.min(1,k*1.4)))+'px';
+        barEl.style.left=(wrap.offsetLeft+x+W*k+GAPS)+'px';
+        barEl.style.bottom=(root.clientHeight-wrap.offsetTop-h+y+(short?2:Math.round(26*Math.min(1,k*1.4))))+'px';
       }else{barEl.style.width=barEl.style.left=barEl.style.bottom=''}
       stage.style.transform=`translate(${x}px,${y}px) scale(${k})`;
       report();
