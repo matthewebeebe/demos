@@ -13,9 +13,12 @@
 button{font-family:inherit;cursor:pointer}
 .row:hover{background:#F6F5FB}
 .card{background:#FFFFFF;transition:background .12s,border-color .12s}
-.card:hover{background:#F6F5FB;border-color:#C9C6DC!important}
-.brico{background:#FFFFFF}
-.card:hover .brico{background:#F6F5FB}
+.mini .minitip{display:none;position:absolute;left:-14px;bottom:28px;z-index:6;flex-direction:column;gap:4px;background:#55536E;color:#FFFFFF;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:400;letter-spacing:0;white-space:nowrap;text-align:left}
+.mini .minitip::after{content:'';position:absolute;left:24px;bottom:-4px;width:9px;height:9px;background:#55536E;transform:rotate(45deg)}
+.mini:hover .minitip{display:flex}
+.crumb{cursor:pointer}
+.crumb:hover{color:#3B2FA8!important;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
+.card:hover{background:#F6F5FB;border-color:#BDB9D6!important}
 button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
 #host{position:absolute;inset:0;overflow:auto;background:#fff;scrollbar-width:thin}
 /* the left nav stays the height of the window and in place while the page scrolls, so Settings is always at the bottom left */
@@ -27,27 +30,27 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
 <div id="app"><div id="host"></div></div>
 <template id="tpl">
 <div style="min-height:100%;background:#FFFFFF;display:flex;flex-wrap:wrap">
-  <nav aria-label="Main" style="flex:1 1 220px;background:#F4F4F8;padding:28px 14px;display:flex;flex-direction:column;gap:32px;box-sizing:border-box">
+  <nav class="sidenav" aria-label="Main" style="flex:1 1 220px;background:#F4F4F8;padding:28px 14px;display:flex;flex-direction:column;gap:32px;box-sizing:border-box">
     <div style="padding:0 6px">
       <img src="logo.png" alt="Compa" style="display:block;height:40px;width:auto">
     </div>
     <div style="display:flex;flex-direction:column;gap:4px">
       <sc-for list="{{nav}}" as="n" hint-placeholder-count="6">
-        <button onClick="{{n.go}}" style="{{n.style}}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="{{n.icon}}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{n.label}}</button>
+        <button onClick="{{n.go}}" style="{{n.style}}"><svg width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><path d="{{n.icon}}" fill="currentColor"></path></svg>{{n.label}}</button>
       </sc-for>
     </div>
     <div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid #E1E0EA;padding-top:20px">
       <span style="padding:0 14px 8px;font-size:12px;font-weight:600;letter-spacing:0.06em;color:#5E5C6E">FAVORITES</span>
       <sc-for list="{{favs}}" as="f" hint-placeholder-count="3">
         <div style="{{f.wrap}}">
-          <button onClick="{{f.favToggle}}" aria-label="{{f.favLabel}}" aria-pressed="{{f.isFav}}" style="flex:0 0 32px;height:32px;margin-left:10px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="{{f.starFill}}" stroke="{{f.starStroke}}" stroke-width="1.6" stroke-linejoin="round"></path></svg></button>
+          <button onClick="{{f.favToggle}}" aria-label="{{f.favLabel}}" aria-pressed="{{f.isFav}}" style="flex:0 0 32px;height:32px;margin-left:10px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" fill="{{f.starFill}}" stroke="{{f.starStroke}}" stroke-width="16" stroke-linejoin="round"></path></svg></button>
           <button onClick="{{f.go}}" style="{{f.style}}">{{f.name}}</button>
         </div>
       </sc-for>
       <sc-if value="{{noFavs}}" hint-placeholder-val="{{ false }}"><span style="padding:4px 14px;font-size:13px;color:#5E5C6E;line-height:1.4">Star a candidate or a search to add it here.</span></sc-if>
     </div>
     <div style="margin-top:auto">
-      <button onClick="{{settings.go}}" style="{{settings.style}}"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="{{settings.icon}}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg>{{settings.label}}</button>
+      <button onClick="{{settings.go}}" style="{{settings.style}}"><svg width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><path d="{{settings.icon}}" fill="currentColor"></path></svg>{{settings.label}}</button>
     </div>
   </nav>
 
@@ -65,12 +68,6 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
       </sc-if>
     </div>
 
-    <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
-      <div role="status" style="display:flex;align-items:center;justify-content:space-between;gap:16px;background:#E7E4FA;color:#2A2088;border-radius:10px;padding:12px 16px;font-size:14px;max-width:1040px">
-        <span>{{toast}}</span>
-        <button onClick="{{dismiss}}" style="border:0;background:transparent;color:#2A2088;font-weight:600;font-size:14px;padding:6px">Dismiss</button>
-      </div>
-    </sc-if>
 
     <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
       <div style="display:flex;flex-direction:column;gap:32px;max-width:1160px">
@@ -86,7 +83,7 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
                     <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-weight:600;font-size:15px">{{r.name}}</span><span style="font-size:13px;color:#5E5C6E">{{r.sub}}</span></span>
                     <span style="background:#F4F4F8;border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap">{{r.stage}}</span>
                   </button>
-                  <button onClick="{{r.favToggle}}" aria-label="{{r.favLabel}}" aria-pressed="{{r.isFav}}" style="flex:0 0 40px;height:40px;margin-right:4px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="{{r.starFill}}" stroke="{{r.starStroke}}" stroke-width="1.6" stroke-linejoin="round"></path></svg></button>
+                  <button onClick="{{r.favToggle}}" aria-label="{{r.favLabel}}" aria-pressed="{{r.isFav}}" style="flex:0 0 40px;height:40px;margin-right:4px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" fill="{{r.starFill}}" stroke="{{r.starStroke}}" stroke-width="16" stroke-linejoin="round"></path></svg></button>
                 </div>
               </sc-for>
             </section>
@@ -95,14 +92,15 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px">
                 <sc-for list="{{searches}}" as="q" hint-placeholder-count="4">
                   <div style="position:relative;min-width:0;display:flex">
-                  <button class="card" onClick="{{q.open}}" aria-label="{{q.label}}" style="flex:1;min-width:0;text-align:left;border:1px solid #E6E5EE;border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;color:#1B1A24">
+                  <button class="card" onClick="{{q.open}}" aria-label="{{q.label}}" style="flex:1;min-width:0;text-align:left;border:1px solid #D9D7E6;box-shadow:0 2px 0 #ECEBF2;border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;color:#1B1A24">
                     <span style="font-size:19px;font-weight:500;padding-right:36px">{{q.title}}</span>
                     <div style="position:relative;height:170px">
-                      <div role="img" aria-label="{{q.brLabel}}" style="{{q.bracket}}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" class="brico" style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:0 3px"><path d="M3 7h14v9H3zM7 7V5h6v2" fill="none" stroke="#5E5C6E" stroke-width="1.6" stroke-linejoin="round"></path></svg></div>
-                      <div style="position:absolute;left:0;right:0;bottom:0;top:28px;display:flex;align-items:flex-end;gap:1px">
-                        <sc-for list="{{q.bars}}" as="b" hint-placeholder-count="30"><span style="{{b.style}}"></span></sc-for>
+                      <div role="img" aria-label="{{q.brLabel}}" style="{{q.field}}"></div>
+                      <div onMouseLeave="{{q.leave}}" style="position:absolute;left:0;right:0;bottom:0;top:28px;display:flex;align-items:flex-end">
+                        <sc-for list="{{q.bars}}" as="b" hint-placeholder-count="30"><span onMouseEnter="{{b.enter}}" style="flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;padding-right:1px;box-sizing:border-box"><span style="{{b.style}}"></span></span></sc-for>
+                        <div style="{{q.tip}}"><span style="font-weight:700">{{q.band}}</span><span>{{q.win}} win rate</span></div>
+                        <div style="{{q.tipArrow}}"></div>
                       </div>
-                      <div style="{{q.tip}}"><span>{{q.band}}</span><span>{{q.win}} win rate</span></div>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:8px">
                       <span style="background:#EDEDF2;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600">{{q.active}} Active</span>
@@ -110,7 +108,7 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
                       <span style="background:#EDEDF2;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600">{{q.draft}} Draft</span>
                     </div>
                   </button>
-                  <button onClick="{{q.favToggle}}" aria-label="{{q.favLabel}}" aria-pressed="{{q.isFav}}" style="position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="{{q.starFill}}" stroke="{{q.starStroke}}" stroke-width="1.6" stroke-linejoin="round"></path></svg></button>
+                  <button onClick="{{q.favToggle}}" aria-label="{{q.favLabel}}" aria-pressed="{{q.isFav}}" style="position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" fill="{{q.starFill}}" stroke="{{q.starStroke}}" stroke-width="16" stroke-linejoin="round"></path></svg></button>
                   </div>
                 </sc-for>
               </div>
@@ -118,7 +116,7 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
           </div>
 
           <aside style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:40px">
-            <div style="border:1px solid #E6E5EE;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:18px">
+            <div class="card" onClick="{{goHistory}}" style="cursor:pointer;border:1px solid #D9D7E6;box-shadow:0 2px 0 #ECEBF2;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:18px">
               <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
                 <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:20px;font-weight:500">Our Win Rate</h2><span style="font-size:13px;color:#5E5C6E">Last 6 months</span></div>
                 <span style="font-size:64px;font-weight:600;color:#3B2FA8;line-height:1;letter-spacing:-0.03em">46%</span>
@@ -133,7 +131,7 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
             <section style="display:flex;flex-direction:column;gap:14px">
               <div style="display:flex;flex-direction:column;gap:4px"><h2 style="margin:0;font-size:22px;font-weight:500">Top movers</h2><span style="font-size:13px;color:#5E5C6E">Change in total comp for the role in that region.</span></div>
               <sc-for list="{{movers}}" as="m" hint-placeholder-count="2">
-                <div style="border:1px solid #E6E5EE;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px">
+                <div class="card" onClick="{{m.open}}" style="cursor:pointer;border:1px solid #D9D7E6;box-shadow:0 2px 0 #ECEBF2;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px">
                   <div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:19px;font-weight:500">{{m.title}}</span><span style="font-size:13px;color:#5E5C6E">{{m.geo}}</span></div>
                   <div style="display:flex;align-items:flex-end;gap:16px">
                     <svg viewBox="0 0 300 110" role="img" aria-label="{{m.chartLabel}}" style="flex:1;min-width:0;height:auto;display:block"><path d="{{m.area}}" fill="#8B5CF6" fill-opacity="0.16"></path><path d="{{m.line}}" fill="none" stroke="#6D4BE0" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path><circle cx="{{m.ex}}" cy="{{m.ey}}" r="4" fill="#6D4BE0"></circle></svg>
@@ -158,20 +156,60 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
           <span style="font-size:15px;color:#5E5C6E">Active candidates in your pipeline</span>
         </div>
         <div style="display:flex;flex-direction:column">
-          <div style="display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 56px 10px 16px;font-size:12px;font-weight:600;letter-spacing:0.06em;color:#5E5C6E">
-            <span style="flex:2 1 180px">CANDIDATE</span><span style="flex:2 1 160px">ROLE</span><span style="flex:1 1 140px">STAGE</span><span style="flex:1 1 130px">EXPECTATIONS</span>
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;padding:10px 56px 10px 16px;font-size:12px;font-weight:600;letter-spacing:0.06em;color:#5E5C6E">
+            <span style="flex:2 1 170px">CANDIDATE</span><span style="flex:2 1 170px">ROLE</span><span style="flex:1 1 130px">STAGE</span><span style="flex:0 0 200px;display:flex;flex-direction:column;gap:1px"><span style="color:#5A4FCF">GUIDELINES</span><span style="color:#8A6514">EXPECTATIONS</span></span>
           </div>
           <sc-for list="{{people}}" as="p" hint-placeholder-count="4">
             <div class="row" style="display:flex;align-items:center;border-top:1px solid #E6E5EE">
             <button onClick="{{p.open}}" aria-label="{{p.label}}" style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border:0;background:transparent;text-align:left;padding:18px 16px;font-size:16px;color:#1B1A24">
-              <span style="flex:2 1 180px;font-weight:600">{{p.name}}</span>
-              <span style="flex:2 1 160px;display:flex;flex-direction:column;gap:2px"><span>{{p.role}}</span><span style="font-size:13px;color:#5E5C6E">{{p.geo}}</span></span>
-              <span style="flex:1 1 140px"><span style="background:#F4F4F8;border-radius:12px;padding:4px 10px;font-size:13px">{{p.stage}}</span></span>
-              <span style="flex:1 1 130px;font-size:15px">{{p.exp}}</span>
+              <span style="flex:2 1 170px;font-weight:600">{{p.name}}</span>
+              <span style="flex:2 1 170px;display:flex;flex-direction:column;gap:2px"><span>{{p.role}}</span><span style="font-size:13px;color:#5E5C6E">{{p.geo}}</span></span>
+              <span style="flex:1 1 130px"><span style="background:#F4F4F8;border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap">{{p.stage}}</span></span>
+              <span style="flex:0 0 200px"><span class="mini" role="img" aria-label="{{p.miniLabel}}" style="position:relative;display:block;width:104px;height:20px"><span style="{{p.mg}}"></span><span style="{{p.me}}"></span><span style="{{p.mo}}"></span><span class="minitip"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#B9B3EC"></span>Guidelines<b style="margin-left:auto;padding-left:14px">{{p.tg}}</b></span><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#E3B26B"></span>Expectations<b style="margin-left:auto;padding-left:14px">{{p.te}}</b></span><span style="{{p.toStyle}}"><span style="width:2px;height:10px;margin:0 3px;border-radius:1px;background:#FFFFFF"></span>Offer<b style="margin-left:auto;padding-left:14px">{{p.to}}</b></span></span></span></span>
             </button>
-            <button onClick="{{p.favToggle}}" aria-label="{{p.favLabel}}" aria-pressed="{{p.isFav}}" style="flex:0 0 40px;height:40px;margin-right:8px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="{{p.starFill}}" stroke="{{p.starStroke}}" stroke-width="1.6" stroke-linejoin="round"></path></svg></button>
+            <button onClick="{{p.favToggle}}" aria-label="{{p.favLabel}}" aria-pressed="{{p.isFav}}" style="flex:0 0 40px;height:40px;margin-right:8px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" fill="{{p.starFill}}" stroke="{{p.starStroke}}" stroke-width="16" stroke-linejoin="round"></path></svg></button>
             </div>
           </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isHistory}}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:24px;max-width:1160px">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <h1 style="margin:0;font-size:32px;letter-spacing:-0.02em">Offer history</h1>
+          <span style="font-size:15px;color:#5E5C6E">Offers from the last 6 months, newest first</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{hFilters}}" as="f" hint-placeholder-count="5"><button onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="{{f.style}}">{{f.label}}<span style="{{f.cntStyle}}">{{f.cnt}}</span></button></sc-for>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;padding:10px 16px;font-size:12px;font-weight:600;letter-spacing:0.06em;color:#5E5C6E">
+            <span style="flex:2 1 150px">CANDIDATE</span><span style="flex:2 1 150px">ROLE</span><span style="flex:1 1 110px">OUTCOME</span><span style="flex:1 1 84px">OFFER</span><span style="flex:0 0 164px;display:flex;flex-direction:column;gap:1px"><span style="color:#5A4FCF">GUIDELINES</span><span style="color:#8A6514">EXPECTATIONS</span></span><span style="flex:0 0 64px">DATE</span>
+          </div>
+          <sc-for list="{{hRows}}" as="r" hint-placeholder-count="8">
+            <sc-if value="{{r.link}}" hint-placeholder-val="{{ false }}">
+            <button class="row" onClick="{{r.open}}" aria-label="{{r.label}}" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border:0;border-top:1px solid #E6E5EE;background:transparent;text-align:left;padding:16px;font-size:16px;color:#1B1A24">
+              <span style="flex:2 1 150px;font-weight:600">{{r.name}}</span>
+              <span style="flex:2 1 150px;display:flex;flex-direction:column;gap:2px"><span>{{r.role}}</span><span style="font-size:13px;color:#5E5C6E">{{r.geo}}</span></span>
+              <span style="flex:1 1 110px"><span style="{{r.pill}}">{{r.out}}</span></span>
+              <span style="flex:1 1 84px;white-space:nowrap"><span style="font-weight:600">{{r.amt}}</span></span>
+              <span style="flex:0 0 164px;display:flex;align-items:center;gap:10px"><span class="mini" role="img" aria-label="{{r.miniLabel}}" style="position:relative;display:block;flex:none;width:104px;height:20px"><span style="{{r.mg}}"></span><span style="{{r.me}}"></span><span style="{{r.mo}}"></span><span class="minitip"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#B9B3EC"></span>Guidelines<b style="margin-left:auto;padding-left:14px">{{r.tg}}</b></span><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#E3B26B"></span>Expectations<b style="margin-left:auto;padding-left:14px">{{r.te}}</b></span><span style="{{r.toStyle}}"><span style="width:2px;height:10px;margin:0 3px;border-radius:1px;background:#FFFFFF"></span>Offer<b style="margin-left:auto;padding-left:14px">{{r.to}}</b></span></span></span><span style="{{r.vsStyle}}">{{r.vs}}</span></span>
+              <span style="flex:0 0 64px;font-size:14px;color:#5E5C6E">{{r.date}}</span>
+            </button>
+            </sc-if>
+            <sc-if value="{{r.plain}}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border-top:1px solid #E6E5EE;padding:16px;font-size:16px;color:#1B1A24">
+              <span style="flex:2 1 150px;font-weight:600">{{r.name}}</span>
+              <span style="flex:2 1 150px;display:flex;flex-direction:column;gap:2px"><span>{{r.role}}</span><span style="font-size:13px;color:#5E5C6E">{{r.geo}}</span></span>
+              <span style="flex:1 1 110px"><span style="{{r.pill}}">{{r.out}}</span></span>
+              <span style="flex:1 1 84px;white-space:nowrap"><span style="font-weight:600">{{r.amt}}</span></span>
+              <span style="flex:0 0 164px;display:flex;align-items:center;gap:10px"><span class="mini" role="img" aria-label="{{r.miniLabel}}" style="position:relative;display:block;flex:none;width:104px;height:20px"><span style="{{r.mg}}"></span><span style="{{r.me}}"></span><span style="{{r.mo}}"></span><span class="minitip"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#B9B3EC"></span>Guidelines<b style="margin-left:auto;padding-left:14px">{{r.tg}}</b></span><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#E3B26B"></span>Expectations<b style="margin-left:auto;padding-left:14px">{{r.te}}</b></span><span style="{{r.toStyle}}"><span style="width:2px;height:10px;margin:0 3px;border-radius:1px;background:#FFFFFF"></span>Offer<b style="margin-left:auto;padding-left:14px">{{r.to}}</b></span></span></span><span style="{{r.vsStyle}}">{{r.vs}}</span></span>
+              <span style="flex:0 0 64px;font-size:14px;color:#5E5C6E">{{r.date}}</span>
+            </div>
+            </sc-if>
+          </sc-for>
+          <div style="border-top:1px solid #E6E5EE;padding:14px 16px;font-size:13px;color:#5E5C6E">{{hNote}}</div>
         </div>
       </div>
     </sc-if>
@@ -185,14 +223,15 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
               <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px">
                 <sc-for list="{{searches}}" as="q" hint-placeholder-count="4">
                   <div style="position:relative;min-width:0;display:flex">
-                  <button class="card" onClick="{{q.open}}" aria-label="{{q.label}}" style="flex:1;min-width:0;text-align:left;border:1px solid #E6E5EE;border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;color:#1B1A24">
+                  <button class="card" onClick="{{q.open}}" aria-label="{{q.label}}" style="flex:1;min-width:0;text-align:left;border:1px solid #D9D7E6;box-shadow:0 2px 0 #ECEBF2;border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:14px;color:#1B1A24">
                     <span style="font-size:19px;font-weight:500;padding-right:36px">{{q.title}}</span>
                     <div style="position:relative;height:170px">
-                      <div role="img" aria-label="{{q.brLabel}}" style="{{q.bracket}}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" class="brico" style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:0 3px"><path d="M3 7h14v9H3zM7 7V5h6v2" fill="none" stroke="#5E5C6E" stroke-width="1.6" stroke-linejoin="round"></path></svg></div>
-                      <div style="position:absolute;left:0;right:0;bottom:0;top:28px;display:flex;align-items:flex-end;gap:1px">
-                        <sc-for list="{{q.bars}}" as="b" hint-placeholder-count="30"><span style="{{b.style}}"></span></sc-for>
+                      <div role="img" aria-label="{{q.brLabel}}" style="{{q.field}}"></div>
+                      <div onMouseLeave="{{q.leave}}" style="position:absolute;left:0;right:0;bottom:0;top:28px;display:flex;align-items:flex-end">
+                        <sc-for list="{{q.bars}}" as="b" hint-placeholder-count="30"><span onMouseEnter="{{b.enter}}" style="flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;padding-right:1px;box-sizing:border-box"><span style="{{b.style}}"></span></span></sc-for>
+                        <div style="{{q.tip}}"><span style="font-weight:700">{{q.band}}</span><span>{{q.win}} win rate</span></div>
+                        <div style="{{q.tipArrow}}"></div>
                       </div>
-                      <div style="{{q.tip}}"><span>{{q.band}}</span><span>{{q.win}} win rate</span></div>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:8px">
                       <span style="background:#EDEDF2;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600">{{q.active}} Active</span>
@@ -200,7 +239,7 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
                       <span style="background:#EDEDF2;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600">{{q.draft}} Draft</span>
                     </div>
                   </button>
-                  <button onClick="{{q.favToggle}}" aria-label="{{q.favLabel}}" aria-pressed="{{q.isFav}}" style="position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="{{q.starFill}}" stroke="{{q.starStroke}}" stroke-width="1.6" stroke-linejoin="round"></path></svg></button>
+                  <button onClick="{{q.favToggle}}" aria-label="{{q.favLabel}}" aria-pressed="{{q.isFav}}" style="position:absolute;top:12px;right:12px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" fill="{{q.starFill}}" stroke="{{q.starStroke}}" stroke-width="16" stroke-linejoin="round"></path></svg></button>
                   </div>
                 </sc-for>
               </div>
@@ -222,78 +261,94 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
           <div style="display:flex;flex-direction:column;gap:6px">
             <div style="display:flex;align-items:center;gap:14px">
               <h1 style="margin:0;font-size:40px;font-weight:500;letter-spacing:-0.02em">{{h.title}}</h1>
-              <button onClick="{{h.favToggle}}" aria-label="{{h.favLabel}}" aria-pressed="{{h.isFav}}" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="{{h.starFill}}" stroke="{{h.starStroke}}" stroke-width="1.6" stroke-linejoin="round"></path></svg></button>
+              <button onClick="{{h.favToggle}}" aria-label="{{h.favLabel}}" aria-pressed="{{h.isFav}}" style="width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" fill="{{h.starFill}}" stroke="{{h.starStroke}}" stroke-width="16" stroke-linejoin="round"></path></svg></button>
             </div>
-            <span style="font-size:15px;color:#5E5C6E">{{h.sub}}</span>
+            <span style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:15px;color:#5E5C6E"><sc-if value="{{h.hasStage}}" hint-placeholder-val="{{ true }}"><span style="background:#E7E4FA;color:#2A2088;border-radius:6px;padding:3px 9px;font-size:13px;font-weight:600">{{h.stage}}</span></sc-if><sc-if value="{{h.hasLinks}}" hint-placeholder-val="{{ true }}"><span><button class="crumb" style="font:inherit;color:#1B1A24;border:0;background:transparent;padding:0">{{ch.geo}}</button><span aria-hidden="true" style="margin:0 7px">›</span><button class="crumb" onClick="{{ch.roleGo}}" style="font:inherit;color:#1B1A24;border:0;background:transparent;padding:0">{{ch.role}}</button></span></sc-if><sc-if value="{{h.hasSub}}" hint-placeholder-val="{{ false }}"><span>{{h.sub}}</span></sc-if></span>
           </div>
         </div>
 
-        <section style="display:flex;flex-direction:column;gap:12px">
-          <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px">
-            <h2 style="margin:0;font-size:20px;font-weight:500">{{ch.geo}} › {{ch.role}}</h2>
-            <div style="display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:#3E3C4D">
-              <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#DAD6F3"></span>Offers made in {{ch.geo}}</span>
-              <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#A9A2E6"></span>Within company guidelines</span>
-              <sc-if value="{{ch.showExp}}" hint-placeholder-val="{{ true }}"><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#F1D9AE;border:1px solid #D9A94E"></span>Candidate expectations</span></sc-if>
+        <section style="display:flex;flex-direction:column;gap:18px;border-top:1px solid #E6E5EE;padding-top:22px">
+          <sc-if value="{{ch.panelOpen}}" hint-placeholder-val="{{ false }}">
+            <div style="{{ch.panelStyle}}">
+              <div style="font-size:16px;font-weight:600;margin-bottom:12px">{{ch.panelTitle}}</div>
+              <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px">
+                <div style="flex:0 1 200px;min-width:140px"><div style="font-size:12px;font-weight:600;color:#5E5C6E;margin-bottom:6px">Total comp</div><div style="border:1.5px solid #C9C6DC;border-radius:10px;padding:9px 12px;font-size:17px;font-weight:600">{{ch.offerFull}}</div><sc-if value="{{ch.offerOut}}" hint-placeholder-val="{{ false }}"><div style="position:absolute;margin-top:5px;font-size:12px;color:#5E5C6E;white-space:nowrap">{{ch.offerNote}}</div></sc-if></div>
+                <div style="flex:0 1 150px;min-width:100px"><div style="font-size:12px;font-weight:600;color:#5E5C6E;margin-bottom:6px">Base</div><div style="border:1.5px solid #E1E0EA;border-radius:10px;padding:9px 12px;font-size:17px;color:#A3A1B8">—</div></div>
+                <div style="flex:0 1 150px;min-width:100px"><div style="font-size:12px;font-weight:600;color:#5E5C6E;margin-bottom:6px">Equity</div><div style="border:1.5px solid #E1E0EA;border-radius:10px;padding:9px 12px;font-size:17px;color:#A3A1B8">—</div></div>
+                <div style="display:flex;gap:10px;margin-left:auto">
+                  <button onClick="{{ch.cancelOffer}}" style="border:1px solid #C9C6DC;background:#FFFFFF;color:#1B1A24;border-radius:20px;padding:9px 18px;font-size:14px;font-weight:600">Cancel</button>
+                  <button onClick="{{ch.nextOffer}}" style="border:0;background:#1B1A24;color:#FFFFFF;border-radius:20px;padding:10px 18px;font-size:14px;font-weight:600">Next</button>
+                </div>
+              </div>
+              <sc-if value="{{ch.offerDone}}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;inset:0;z-index:4;border-radius:11px;background:rgba(255,255,255,0.82);display:flex;align-items:center;justify-content:center;padding:12px">
+                  <div role="alertdialog" aria-label="End of prototype" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;background:#1B1A24;color:#FFFFFF;border-radius:12px;padding:10px 10px 10px 18px;font-size:14px">
+                    <span>That’s the end of this prototype.</span>
+                    <button onClick="{{ch.cancelOffer}}" style="border:0;background:#FFFFFF;color:#1B1A24;border-radius:16px;padding:7px 14px;font-size:13px;font-weight:600">Got it</button>
+                  </div>
+                </div>
+              </sc-if>
             </div>
-          </div>
-
-          <div style="position:relative;height:28px;margin:0 2px">
-            <div role="img" aria-label="{{ch.brLabel}}" style="{{ch.bracket}}"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" class="brico" style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);padding:0 3px"><path d="M3 7h14v9H3zM7 7V5h6v2" fill="none" stroke="#5E5C6E" stroke-width="1.6" stroke-linejoin="round"></path></svg></div>
-          </div>
-          <div style="position:relative;height:200px;border-bottom:2px solid #1B1A24;box-sizing:border-box;margin:0 2px">
-            <div style="position:absolute;left:-2px;top:0;bottom:0;width:2px;background:#1B1A24"></div>
-            <div style="{{ch.expBand}}"></div>
-            <div onMouseLeave="{{ch.leave}}" style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:flex-end">
-              <sc-for list="{{ch.bars}}" as="b" hint-placeholder-count="40">
-                <button onMouseEnter="{{b.enter}}" onFocus="{{b.enter}}" onBlur="{{b.leave}}" aria-label="{{b.label}}" style="flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0 1px;border:0;background:transparent"><span style="{{b.bar}}"></span></button>
-              </sc-for>
-            </div>
-            <div style="{{ch.tipPos}}">
-              <div style="position:relative;transform:translateX(-50%);background:#1B1A24;color:#FFFFFF;border-radius:8px;padding:8px 14px;white-space:nowrap;display:flex;gap:16px;align-items:baseline;font-size:14px">
-                <span style="font-weight:700">{{ch.tipComp}}</span><span>{{ch.tipCount}}</span><span>{{ch.tipWin}} win rate</span>
-                <sc-if value="{{ch.tipPointer}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#1B1A24;transform:translateX(-50%) rotate(45deg)"></span></sc-if>
+          </sc-if>
+          <div style="{{ch.wrapStyle}}">
+            <sc-for list="{{ch.lines}}" as="l" hint-placeholder-count="4"><div style="{{l}}"></div></sc-for>
+              <div style="{{ch.rowStyle}}">
+                <span style="{{ch.labelStyle}}">Market offers<span style="font-weight:400;font-size:13px;margin-left:7px">by total comp</span></span>
+<sc-if value="{{ch.offerLive}}" hint-placeholder-val="{{ true }}"><button onClick="{{ch.openOffer}}" onPointerDown="{{ch.dragStart}}" onKeyDown="{{ch.offerKey}}" onBlur="{{ch.leave}}" aria-label="{{ch.offerLabel}}" style="{{ch.offerBtn}}"><svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true" style="opacity:0.7;flex:none"><g fill="currentColor"><circle cx="1.5" cy="2" r="1.5"></circle><circle cx="6.5" cy="2" r="1.5"></circle><circle cx="1.5" cy="7" r="1.5"></circle><circle cx="6.5" cy="7" r="1.5"></circle><circle cx="1.5" cy="12" r="1.5"></circle><circle cx="6.5" cy="12" r="1.5"></circle></g></svg><span>{{ch.offerVerb}} at {{ch.offerAt}}</span><sc-if value="{{ch.offerOut}}" hint-placeholder-val="{{ false }}"><span style="{{ch.flagStyle}}"><svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z" fill="currentColor"></path></svg>{{ch.offerFlag}}</span></sc-if></button></sc-if>
+                <sc-if value="{{ch.offerLocked}}" hint-placeholder-val="{{ false }}">
+                  <div style="{{ch.lockedStyle}}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex:none"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Offer extended at {{ch.offerAt}}</span><span style="{{ch.offerNoteStyle}}">{{ch.offerFlagShort}}</span><button onClick="{{ch.revise}}" style="border:0;border-left:1px solid rgba(59,47,168,0.3);background:transparent;color:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 12px;margin-left:4px;border-radius:0 18px 18px 0">Revise</button></div>
+                </sc-if>
+                <div style="{{ch.offerTip}}"></div>
+              </div>
+            <div style="position:relative;height:200px;border-bottom:2px solid rgba(163,161,184,0.6);box-sizing:border-box">
+              <div style="position:absolute;left:-2px;top:0;bottom:0;width:2px;background:rgba(163,161,184,0.6)"></div>
+              <sc-for list="{{ch.fields}}" as="f" hint-placeholder-count="3"><div style="{{f}}"></div></sc-for>
+              <div style="{{ch.offerStem}}"></div>
+              <div onMouseLeave="{{ch.leave}}" style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:flex-end">
+                <sc-for list="{{ch.bars}}" as="b" hint-placeholder-count="40">
+                  <button onMouseEnter="{{b.enter}}" onFocus="{{b.enter}}" onBlur="{{b.leave}}" aria-label="{{b.label}}" style="flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0 1px;border:0;background:transparent"><span style="{{b.bar}}"></span></button>
+                </sc-for>
+              </div>
+              <div style="{{ch.tipPos}}">
+                <div style="{{ch.tipBox}}">
+                  <span style="font-weight:700">{{ch.tipComp}}</span><span>{{ch.tipCount}}</span><span>{{ch.tipWin}} win rate</span>
+                  <sc-if value="{{ch.tipBeside}}" hint-placeholder-val="{{ false }}"><span style="{{ch.tipSide}}"></span></sc-if><sc-if value="{{ch.tipPointer}}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:50%;bottom:-5px;width:10px;height:10px;background:#55536E;transform:translateX(-50%) rotate(45deg)"></span></sc-if>
+                </div>
               </div>
             </div>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:#5E5C6E;padding-top:2px;margin:0 2px">
-            <sc-for list="{{ch.ticks}}" as="t" hint-placeholder-count="5"><span>{{t}}</span></sc-for>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#5E5C6E;padding-top:6px">
+              <sc-for list="{{ch.ticks}}" as="t" hint-placeholder-count="5"><span style="position:relative;z-index:2;background:#FFFFFF;padding:0 4px;margin:0 -4px">{{t}}</span></sc-for>
+            </div>
+            <div style="margin-top:12px;border-top:1px solid #E6E5EE;padding-top:6px">
+              <sc-for list="{{ch.rows}}" as="r" hint-placeholder-count="2">
+                <div role="group" tabindex="0" aria-label="{{r.label}}" onMouseEnter="{{r.enter}}" onMouseLeave="{{r.leave}}" onFocus="{{r.enter}}" onBlur="{{r.leave}}" style="{{r.style}}">
+                  <span style="{{r.nameStyle}}">{{r.name}}</span>
+                  <div style="position:relative;height:36px">
+                    <div style="{{r.wrap}}">
+                      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;white-space:nowrap;position:relative;z-index:2"><span style="background:inherit;padding:0 4px;margin-left:4px">{{r.lo}}</span><span style="background:inherit;padding:0 4px;margin-right:4px">{{r.hi}}</span></div>
+                      <div style="{{r.bar}}"></div>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
           </div>
         </section>
 
-        <sc-if value="{{isCandView}}" hint-placeholder-val="{{ true }}">
-          <section style="border:2px solid #1B1A24;border-radius:6px;display:flex;flex-direction:column">
-            <div style="display:flex;justify-content:center;padding:22px 16px;border-bottom:2px solid #1B1A24">
-              <button onClick="{{createOffer}}" style="border:2px solid #1B1A24;background:#3B2FA8;color:#FFFFFF;border-radius:24px;padding:12px 36px;font-size:16px;font-weight:600">Create offer</button>
-            </div>
-            <sc-for list="{{d.rows}}" as="r" hint-placeholder-count="2">
-              <div style="border-top:1px solid #E6E5EE;padding:16px 0 18px">
-                <div style="padding:0 20px 8px;font-size:17px;font-weight:600">{{r.label}}</div>
-                <div style="position:relative;height:46px">
-                  <div style="{{r.wrap}}">
-                    <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:6px;white-space:nowrap"><span>{{r.lo}}</span><span>{{r.hi}}</span></div>
-                    <div style="{{r.bar}}"></div>
-                  </div>
-                </div>
-              </div>
-            </sc-for>
-          </section>
-        </sc-if>
-
-        <sc-if value="{{isSearchView}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{hasCands}}" hint-placeholder-val="{{ false }}">
           <section style="display:flex;flex-direction:column">
             <h2 style="margin:0 0 10px;font-size:22px;font-weight:500">Candidates</h2>
-            <div style="display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 56px 10px 16px;font-size:12px;font-weight:600;letter-spacing:0.06em;color:#5E5C6E">
-              <span style="flex:2 1 180px">CANDIDATE</span><span style="flex:1 1 140px">STAGE</span><span style="flex:1 1 130px">EXPECTATIONS</span>
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 16px;padding:10px 56px 10px 16px;font-size:12px;font-weight:600;letter-spacing:0.06em;color:#5E5C6E">
+              <span style="flex:2 1 170px">CANDIDATE</span><span style="flex:1 1 130px">STAGE</span><span style="flex:0 0 200px;display:flex;flex-direction:column;gap:1px"><span style="color:#5A4FCF">GUIDELINES</span><span style="color:#8A6514">EXPECTATIONS</span></span>
             </div>
             <sc-for list="{{qRows}}" as="r" hint-placeholder-count="2">
               <div class="row" style="display:flex;align-items:center;border-top:1px solid #E6E5EE">
                 <button onClick="{{r.open}}" aria-label="{{r.label}}" style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;border:0;background:transparent;text-align:left;padding:18px 16px;font-size:16px;color:#1B1A24">
-                  <span style="flex:2 1 180px;font-weight:600">{{r.name}}</span>
-                  <span style="flex:1 1 140px"><span style="background:#F4F4F8;border-radius:12px;padding:4px 10px;font-size:13px">{{r.stage}}</span></span>
-                  <span style="flex:1 1 130px;font-size:15px">{{r.exp}}</span>
+                  <span style="flex:2 1 170px;font-weight:600">{{r.name}}</span>
+                  <span style="flex:1 1 130px"><span style="background:#F4F4F8;border-radius:12px;padding:4px 10px;font-size:13px;white-space:nowrap">{{r.stage}}</span></span>
+                  <span style="flex:0 0 200px"><span class="mini" role="img" aria-label="{{r.miniLabel}}" style="position:relative;display:block;flex:none;width:104px;height:20px"><span style="{{r.mg}}"></span><span style="{{r.me}}"></span><span style="{{r.mo}}"></span><span class="minitip"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#B9B3EC"></span>Guidelines<b style="margin-left:auto;padding-left:14px">{{r.tg}}</b></span><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:2px;background:#E3B26B"></span>Expectations<b style="margin-left:auto;padding-left:14px">{{r.te}}</b></span><span style="{{r.toStyle}}"><span style="width:2px;height:10px;margin:0 3px;border-radius:1px;background:#FFFFFF"></span>Offer<b style="margin-left:auto;padding-left:14px">{{r.to}}</b></span></span></span></span>
                 </button>
-                <button onClick="{{r.favToggle}}" aria-label="{{r.favLabel}}" aria-pressed="{{r.isFav}}" style="flex:0 0 40px;height:40px;margin-right:8px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="{{r.starFill}}" stroke="{{r.starStroke}}" stroke-width="1.6" stroke-linejoin="round"></path></svg></button>
+                <button onClick="{{r.favToggle}}" aria-label="{{r.favLabel}}" aria-pressed="{{r.isFav}}" style="flex:0 0 40px;height:40px;margin-right:8px;padding:0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 256 256" aria-hidden="true"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z" fill="{{r.starFill}}" stroke="{{r.starStroke}}" stroke-width="16" stroke-linejoin="round"></path></svg></button>
               </div>
             </sc-for>
           </section>
@@ -316,7 +371,7 @@ button:focus-visible{outline:2px solid #3B2FA8;outline-offset:2px}
 <script>
 class Component extends DCLogic {
   componentDidUpdate() { if (window.onAppUpdate) window.onAppUpdate(this.state); }
-  state = { favs: ['c0', 'c4', 'c5'], pending: [], page: 'home', sel: null, ss: null, hover: null, toast: '', menuOpen: false };
+  state = { favs: ['c0', 'c4', 'c5'], pending: [], page: 'home', sel: null, ss: null, hover: null, rh: null, cb: null, hf: 'all', offer: null, revise: false, panel: false, done: false, menuOpen: false };
 
   renderVals() {
     const s = this.state;
@@ -329,7 +384,7 @@ class Component extends DCLogic {
       favLabel: (isFav(k) ? 'Remove ' : 'Add ') + name + (isFav(k) ? ' from' : ' to') + ' favorites',
       favToggle: () => this.setState({ favs: isFav(k) ? s.favs.filter((x) => x !== k) : s.favs.concat(k) })
     });
-    const to = (o) => () => this.setState(Object.assign({ hover: null }, o));
+    const to = (o) => () => this.setState(Object.assign({ hover: null, rh: null, cb: null, offer: null, revise: false, panel: false, done: false }, o));
     const ser = (len, f) => Array.from({ length: len }, (_, i) => f(i));
 
     // ----- data -----
@@ -338,12 +393,14 @@ class Component extends DCLogic {
       { title: 'L4 Fullstack Engineer', geo: 'SF Bay Area', min: 220, max: 380, mean: 292, sd: 25, guide: [275, 310] },
       { title: 'L3 ML Engineer', geo: 'SF Bay Area', min: 180, max: 320, mean: 248, sd: 22, guide: [230, 265] },
       { title: 'L5 Manager Operations', geo: 'SF Bay Area', min: 240, max: 400, mean: 318, sd: 26, guide: [300, 335] },
-      { title: 'L1 Security Engineer', geo: 'Remote US', min: 110, max: 230, mean: 168, sd: 17, guide: [155, 185] }
+      { title: 'L1 Security Engineer', geo: 'Remote US', min: 110, max: 230, mean: 168, sd: 17, guide: [155, 185] },
+      // a role we track but are not hiring for: it has a market page, but no card under Active searches
+      { title: 'Data Scientist', geo: 'SF Bay Area', min: 160, max: 300, mean: 226, sd: 22, guide: [205, 240], watch: true }
     ];
     const P = [
       { name: 'Abby Gazzola', q: 1, stage: 'Onsite complete', st: 'active', exp: [240, 275] },
-      { name: 'Jordan Pierce', q: 0, stage: 'Offer extended', st: 'pending', exp: [295, 330] },
-      { name: 'Maya Okafor', q: 3, stage: 'Offer prep', st: 'draft', exp: [150, 175] },
+      { name: 'Jordan Pierce', q: 0, stage: 'Offer extended', st: 'pending', exp: [295, 330], sent: 305 },
+      { name: 'Maya Okafor', q: 3, stage: 'Draft offer', st: 'draft', exp: [150, 175], draft: 168 },
       { name: 'Daniel Ruiz', q: 2, stage: 'Recruiter screen', st: 'active', exp: [300, 330] },
       { name: 'Priya Singh', q: 1, stage: 'Phone screen', st: 'active', exp: [245, 275] },
       { name: 'Steven Gonzales', q: 0, stage: 'Onsite scheduled', st: 'active', exp: [285, 315] }
@@ -367,43 +424,168 @@ class Component extends DCLogic {
     };
     const H = S.map(build);
     const pctOf = (q, v) => ((v - q.min) / (q.max - q.min)) * 100;
-    const brk = (q, top, h) => 'position:absolute;top:' + top + 'px;height:' + h + 'px;border:2px solid #8A88A0;border-bottom:0;box-sizing:border-box;left:' + pctOf(q, q.guide[0]) + '%;width:' + (pctOf(q, q.guide[1]) - pctOf(q, q.guide[0])) + '%';
     const brLabel = (q) => 'Company guidelines ' + fmt(q.guide[0]) + ' to ' + fmt(q.guide[1]);
-    const barColor = (b, on) => (on ? '#1B1A24' : b.inG ? '#A9A2E6' : '#DAD6F3');
+    // bars are a neutral slate (the market); a hovered bar goes dark
+    const SLATE = '#A3A1B8';
+    // a hovered bar is a darker slate, not black
+    const HOVER = '#55536E';
+    const barColor = (b, on) => (on ? HOVER : SLATE);
+    // the two ranges: g = company guidelines (purple), e = candidate expectations (gold)
+    const RANGE = { g: { name: 'Guidelines', ink: '#5A4FCF', pale: '#ECEAFB', deep: '#DEDAF8', line: '#8F86DC' }, e: { name: 'Expectations', ink: '#8A6514', pale: '#FAF0DC', deep: '#F5E3BF', line: '#D9A441' } };
 
-    const mkChart = (qi, hvIdx, exp) => {
+    const mkChart = (qi, hvIdx, exp, rh, cand) => {
       const q = S[qi], B = H[qi];
       const on = hvIdx !== null && hvIdx < B.n;
       const hv = on ? hvIdx : -1;
       const hb = B.bars[on ? hv : 0];
       const raw = ((hv + 0.5) / B.n) * 100, pos = Math.min(88, Math.max(12, raw));
       const leave = () => this.setState({ hover: null });
+      // ranges shown on this chart, in row order
+      const rs = [{ k: 'g', lo: q.guide[0], hi: q.guide[1] }].concat(exp ? [{ k: 'e', lo: exp[0], hi: exp[1] }] : []);
+      const hot = rs.filter((r) => r.k === rh)[0] || null;
+      const span = (lo, hi) => 'left:' + pctOf(q, lo) + '%;width:' + (pctOf(q, hi) - pctOf(q, lo)) + '%';
+      // fields behind the bars: both always show (stripes where they overlap); the hovered range's color deepens
+      const tone = (r) => (hot && hot.k === r.k ? RANGE[r.k].deep : RANGE[r.k].pale);
+      const fields = rs.map((r) => 'position:absolute;top:0;bottom:0;transition:background .12s;' + span(r.lo, r.hi) + ';background:' + tone(r));
+      let offer = null;
+      if (rs.length === 2) {
+        const lo = Math.max(rs[0].lo, rs[1].lo), hi = Math.min(rs[0].hi, rs[1].hi);
+        if (lo < hi) fields.push('position:absolute;top:0;bottom:0;' + span(lo, hi) + ';background:repeating-linear-gradient(135deg,' + tone(rs[0]) + ' 0 7px,' + tone(rs[1]) + ' 7px 14px)');
+        // the offer starts halfway between the two ranges: the middle of their overlap, or of the gap when they don't meet
+        offer = Math.floor((lo + hi) / 2 + 0.499);
+        // a saved draft or an extended offer sits at its own amount
+        if (cand && cand.draft) offer = cand.draft;
+        if (cand && cand.sent) offer = cand.sent;
+        // once dragged, the button's own amount wins (an extended offer only moves after Revise)
+        if (this.state.offer !== null && !(cand && cand.sent && !this.state.revise)) offer = this.state.offer;
+      }
+      // the row above the plot holds the chart's label, and the offer button when there is one
+      const BTN = offer === null ? 34 : 56;
+      // when the hovered bar is the one under the offer line, the tooltip sits beside the line instead of on it
+      const beside = on && offer !== null && Math.min(B.n - 1, Math.max(0, Math.floor((offer - q.min) / step))) === hv;
+      const op = offer === null ? 0 : pctOf(q, offer);
+      // flag an amount outside company guidelines
+      const gap = offer === null ? 0 : offer > q.guide[1] ? offer - q.guide[1] : offer < q.guide[0] ? offer - q.guide[0] : 0;
+      // three button states: create (solid), draft (dashed outline), extended (outlined and locked until Revise)
+      const locked = !!(cand && cand.sent) && !this.state.revise;
+      const isDraft = !!(cand && cand.draft);
+      const verb = cand && cand.sent ? 'Revise offer' : isDraft ? 'Draft offer' : 'Create offer';
+      const half = locked ? 150 : gap ? 200 : 118;
+      // the button, its pointer and line share one color (the panel outline is a lighter tint of it); it changes when the amount is out of guidelines
+      const OC = gap ? '#B5471B' : '#3B2FA8';
+      const barAt = (v) => Math.min(B.n - 1, Math.max(0, Math.floor((v - q.min) / step)));
+      // hairlines from the top of the plot down to each range's bar in the rows under the axis
+      const ROW = 58, lines = [];
+      rs.forEach((r, i) => [r.lo, r.hi].forEach((v) => lines.push('position:absolute;z-index:1;width:0;pointer-events:none;border-left:1.5px dashed ' + RANGE[r.k].line + ';left:' + pctOf(q, v) + '%;top:' + BTN + 'px;bottom:' + ((rs.length - 1 - i) * ROW + 19) + 'px')));
+      const rows = rs.map((r) => ({
+        name: RANGE[r.k].name, nameStyle: 'position:absolute;left:10px;top:18px;z-index:2;font-size:15px;font-weight:600;padding-right:8px;background:inherit;color:' + RANGE[r.k].ink, lo: fmt(r.lo), hi: fmt(r.hi),
+        label: RANGE[r.k].name + ' ' + fmt(r.lo) + ' to ' + fmt(r.hi),
+        enter: () => this.setState({ rh: r.k }), leave: () => this.setState({ rh: null }),
+        style: 'position:relative;box-sizing:border-box;height:' + ROW + 'px;margin:0 -10px;padding:10px;border-radius:10px;outline-offset:2px;transition:background .12s;background:' + (hot && hot.k === r.k ? '#F4F4F8' : '#FFFFFF'),
+        wrap: 'position:absolute;bottom:0;background:inherit;' + span(r.lo, r.hi),
+        bar: 'position:relative;z-index:2;height:8px;border-radius:4px;background:' + RANGE[r.k].line
+      }));
+      const inHot = (b) => hot && b.mid >= hot.lo && b.mid <= hot.hi;
       return {
-        role: q.title, geo: q.geo, showExp: !!exp,
+        role: q.title, geo: q.geo,
+        // from a candidate, the role in the chart heading opens that role's search
+        roleGo: cand ? to({ page: 'searches', ss: qi, sel: null }) : () => {},
         ticks: [0, 1, 2, 3, 4].map((k) => fmt(q.min + (k * (q.max - q.min)) / 4)),
         bars: B.bars.map((b, i) => ({
           label: fmt(b.lo) + ' to ' + fmt(b.lo + step) + ', ' + b.cnt + (b.cnt === 1 ? ' offer, ' : ' offers, ') + Math.round(B.win(b.mid) * 100) + '% win rate',
           enter: () => this.setState({ hover: i }),
           leave: leave,
-          bar: 'display:block;width:100%;border-radius:2px 2px 0 0;height:' + b.h + '%;background:' + barColor(b, i === hv)
+          bar: 'position:relative;z-index:1;display:block;width:100%;border-radius:2px 2px 0 0;transition:background .12s;height:' + b.h + '%;background:' + (i === hv ? HOVER : inHot(b) ? RANGE[hot.k].line : SLATE)
         })),
-        leave: leave,
-        bracket: brk(q, 12, 16), brLabel: brLabel(q),
-        expBand: exp ? 'position:absolute;top:0;bottom:0;left:' + pctOf(q, exp[0]) + '%;width:' + (pctOf(q, exp[1]) - pctOf(q, exp[0])) + '%;background:#F1D9AE;opacity:0.55;border-left:2px dashed #D9A94E;border-right:2px dashed #D9A94E;box-sizing:border-box' : 'display:none',
-        tipPos: !on ? 'display:none' : 'position:absolute;z-index:2;pointer-events:none;left:' + pos + '%;bottom:calc(' + hb.h + '% + 12px)',
+        leave: leave, fields: fields, lines: lines, rows: rows,
+        hasOffer: offer !== null, offerAt: offer === null ? '' : fmt(offer), offerK: offer,
+        offerBtn: offer === null ? '' : 'position:absolute;top:0;z-index:3;transform:translateX(-50%);box-sizing:border-box;height:42px;display:inline-flex;align-items:center;gap:10px;white-space:nowrap;' + (isDraft ? 'border:1.5px dashed ' + OC + ';background:#FFFFFF;color:' + OC + ';' : 'border:0;transition:background .12s;background:' + OC + ';color:#FFFFFF;') + 'border-radius:21px;padding:0 20px 0 16px;font-size:15px;font-weight:600;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;left:clamp(' + half + 'px,' + pctOf(q, offer) + '%,calc(100% - ' + half + 'px))',
+        offerOut: gap !== 0, offerFlag: gap > 0 ? 'Above guidelines' : 'Below guidelines',
+        offerNote: fmt(Math.abs(gap)) + (gap > 0 ? ' above' : ' below') + ' guidelines (' + fmt(q.guide[0]) + '–' + fmt(q.guide[1]) + ')',
+        offerTip: offer === null ? 'display:none' : 'position:absolute;z-index:3;top:41px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid ' + OC + ';transform:translateX(-50%);pointer-events:none;left:' + pctOf(q, offer) + '%',
+        offerStem: offer === null ? 'display:none' : 'position:absolute;z-index:2;top:-8px;bottom:0;width:1.5px;background:' + OC + ';transform:translateX(-50%);pointer-events:none;left:' + pctOf(q, offer) + '%',
+        offerFull: offer === null ? '' : '$' + (offer * 1000).toLocaleString('en-US'),
+        offerLabel: offer === null ? '' : verb + ' at ' + fmt(offer) + (gap ? (gap > 0 ? ', above guidelines' : ', below guidelines') : '') + '. Drag or use the arrow keys to change the amount.',
+        panelStyle: 'position:relative;margin:0 2px;border:2px solid ' + (gap ? '#D9906C' : '#8F86DC') + ';box-shadow:0 2px 0 ' + (gap ? 'rgba(217,144,108,0.32)' : 'rgba(143,134,220,0.32)') + ';border-radius:12px;background:#FFFFFF;padding:16px 18px 36px',
+        rowStyle: 'position:relative;height:' + BTN + 'px',
+        labelStyle: 'position:absolute;left:0;font-size:15px;font-weight:600;color:#55536E;white-space:nowrap;top:' + (offer === null ? 4 : this.state.panel ? 30 : 12) + 'px',
+        offerLive: offer !== null && !locked, offerLocked: offer !== null && locked, offerVerb: verb,
+        flagStyle: 'display:inline-flex;align-items:center;gap:6px;padding-left:10px;font-weight:500;border-left:1px solid ' + (isDraft ? 'rgba(59,47,168,0.3)' : 'rgba(255,255,255,0.35)'),
+        lockedStyle: offer === null ? '' : 'position:absolute;top:0;z-index:3;transform:translateX(-50%);box-sizing:border-box;height:42px;display:inline-flex;align-items:center;gap:9px;white-space:nowrap;border:1.5px solid ' + OC + ';background:#FFFFFF;color:' + OC + ';border-radius:21px;padding:0 6px 0 16px;font-size:15px;font-weight:600;left:clamp(' + half + 'px,' + pctOf(q, offer) + '%,calc(100% - ' + half + 'px))',
+        revise: () => this.setState({ revise: true }),
+        offerNoteStyle: gap ? 'font-weight:500' : 'display:none', offerFlagShort: gap > 0 ? '· above guidelines' : '· below guidelines',
+        panelTitle: (cand && cand.sent ? 'Revised offer for ' : isDraft ? 'Draft offer for ' : 'New offer for ') + (cand ? cand.name : ''), panelOpen: offer !== null && this.state.panel, offerDone: this.state.done,
+        wrapStyle: 'position:relative;margin:' + (offer !== null && this.state.panel ? '-21px' : '0') + ' 2px 0',
+        openOffer: () => { if (this._dragged) { this._dragged = false; return; } this.setState({ panel: true, done: false }); },
+        cancelOffer: () => this.setState({ panel: false, done: false }),
+        nextOffer: () => this.setState({ done: true }),
+        offerKey: (e) => {
+          const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+          if (!d || offer === null) return;
+          e.preventDefault();
+          const v = Math.min(q.max, Math.max(q.min, offer + d));
+          this.setState({ offer: v, hover: barAt(v) });
+        },
+        // drag the button along the scale; a press without movement stays a click
+        dragStart: (e) => {
+          if (offer === null || locked || (e.button !== undefined && e.button !== 0)) return;
+          const box = e.currentTarget.parentElement.getBoundingClientRect();
+          const x0 = e.clientX;
+          let moved = false;
+          const move = (ev) => {
+            if (!moved && Math.abs(ev.clientX - x0) < 4) return;
+            moved = true;
+            const x = Math.min(box.width - 34, Math.max(34, ev.clientX - box.left));
+            const v = Math.round(q.min + (x / box.width) * (q.max - q.min));
+            // show the bar tooltip (offers and win rate) for the band under the button while dragging
+            this.setState({ offer: v, hover: barAt(v) });
+          };
+          const up = () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+            window.removeEventListener('pointercancel', up);
+            this._dragged = moved;
+            if (moved) this.setState({ hover: null });
+            if (moved) setTimeout(() => { this._dragged = false; }, 0);
+          };
+          window.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', up);
+          window.addEventListener('pointercancel', up);
+        },
+        tipPos: !on ? 'display:none' : 'position:absolute;z-index:3;pointer-events:none;left:' + (beside ? op : pos) + '%;bottom:calc(' + hb.h + '% + 12px)',
+        tipBox: 'position:relative;background:#55536E;color:#FFFFFF;border-radius:8px;padding:8px 14px;white-space:nowrap;display:flex;gap:16px;align-items:baseline;font-size:14px;width:max-content;' + (!beside ? 'transform:translateX(-50%)' : op > 60 ? 'transform:translateX(-100%);margin-left:-10px' : 'margin-left:10px'),
         tipComp: fmt(hb.lo) + '–' + Math.round(hb.lo + step) + 'K',
         tipCount: hb.cnt + (hb.cnt === 1 ? ' offer' : ' offers'),
         tipWin: Math.round(B.win(hb.mid) * 100) + '%',
-        tipPointer: pos === raw
+        tipPointer: pos === raw && !beside,
+        tipBeside: beside,
+        tipSide: 'position:absolute;top:50%;width:10px;height:10px;background:#55536E;transform:translateY(-50%) rotate(45deg);' + (op > 60 ? 'right:-4px' : 'left:-4px')
       };
     };
 
     // ----- views -----
     const isCandView = s.sel !== null;
-    const isSearchView = s.page === 'searches' && s.ss !== null && s.sel === null;
+    const isSearchView = (s.page === 'searches' || s.page === 'role') && s.ss !== null && s.sel === null;
     const qi = isCandView ? P[s.sel].q : isSearchView ? s.ss : 0;
 
-    const people = P.map((p, i) => Object.assign(sp('c' + i, p.name), {
+    // tiny version of the chart's range rows for tables: guidelines over expectations, zoomed to the row's own ranges, with a tick at the offer if there is one
+    const miniOf = (q, e, amt) => {
+      const has = amt !== null && amt !== undefined;
+      const lo = Math.min(q.guide[0], e[0], has ? amt : e[0]), hi = Math.max(q.guide[1], e[1], has ? amt : e[1]), pad = (hi - lo) * 0.08;
+      const mp = (v) => ((v - (lo - pad)) / (hi - lo + 2 * pad)) * 100;
+      const bar = (a, b, top, col) => 'position:absolute;height:4px;border-radius:2px;top:' + top + 'px;left:' + mp(a) + '%;width:' + (mp(b) - mp(a)) + '%;background:' + col;
+      const out = has && (amt > q.guide[1] || amt < q.guide[0]);
+      return {
+        mg: bar(q.guide[0], q.guide[1], 4, RANGE.g.line), me: bar(e[0], e[1], 12, RANGE.e.line),
+        mo: !has ? 'display:none' : 'position:absolute;top:0;height:20px;width:2px;border-radius:1px;transform:translateX(-50%);left:' + mp(amt) + '%;background:' + (out ? '#B5471B' : '#3B2FA8'),
+        tg: fmt(q.guide[0]) + ' – ' + fmt(q.guide[1]), te: fmt(e[0]) + ' – ' + fmt(e[1]), to: has ? fmt(amt) + (amt > q.guide[1] ? ' (+' + fmt(amt - q.guide[1]) + ')' : amt < q.guide[0] ? ' (−' + fmt(q.guide[0] - amt) + ')' : '') : '',
+        toStyle: has ? 'display:flex;align-items:center;gap:8px' : 'display:none',
+        miniLabel: (has ? 'Offer ' + fmt(amt) + '. ' : '') + 'Guidelines ' + fmt(q.guide[0]) + ' to ' + fmt(q.guide[1]) + '. Expectations ' + fmt(e[0]) + ' to ' + fmt(e[1]) + '.'
+      };
+    };
+    const candMini = (c) => miniOf(S[c.q], c.exp, c.sent || c.draft || null);
+
+    const people = P.map((p, i) => Object.assign(sp('c' + i, p.name), candMini(p), {
       name: p.name, role: p.role, geo: p.geo, stage: p.stage,
       exp: fmt(p.exp[0]) + ' – ' + fmt(p.exp[1]),
       label: 'Open ' + p.name + ', ' + p.role,
@@ -415,52 +597,94 @@ class Component extends DCLogic {
       label: 'Open ' + P[i].name + ', ' + P[i].role,
       open: to({ page: 'candidates', sel: i, ss: null })
     }));
-    const qRows = P.map((p, i) => ({ p, i })).filter((x) => x.p.q === s.ss).map((x) => Object.assign(sp('c' + x.i, x.p.name), {
+    const qRows = P.map((p, i) => ({ p, i })).filter((x) => x.p.q === s.ss).map((x) => Object.assign(sp('c' + x.i, x.p.name), candMini(x.p), {
       name: x.p.name, stage: x.p.stage, exp: fmt(x.p.exp[0]) + ' – ' + fmt(x.p.exp[1]),
       label: 'Open ' + x.p.name,
       open: to({ page: 'searches', ss: s.ss, sel: x.i })
     }));
 
-    const searches = S.map((q, i) => {
-      const B = H[i], hv = B.defHover, hb = B.bars[hv];
-      const pos = Math.min(82, Math.max(18, ((hv + 0.5) / B.n) * 100));
+    const searches = S.map((q, i) => ({ q, i })).filter((x) => !x.q.watch).map((x) => {
+      const q = x.q, i = x.i;
+      // the callout shows only while a bar on this card is hovered
+      const B = H[i], on = s.cb !== null && s.cb.c === i, hv = on ? s.cb.b : -1, hb = B.bars[on ? hv : 0];
+      const raw = ((hv + 0.5) / B.n) * 100, pos = Math.min(72, Math.max(28, raw));
       return Object.assign(sp('s' + i, q.title), {
         title: q.title, label: 'Open ' + q.title + ' search',
         active: cnt(i, 'active'), pending: cnt(i, 'pending'), draft: cnt(i, 'draft'),
         open: to({ page: 'searches', ss: i, sel: null }),
-        bracket: brk(q, 10, 14), brLabel: brLabel(q),
+        field: 'position:absolute;top:28px;bottom:0;background:#ECEAFB;left:' + pctOf(q, q.guide[0]) + '%;width:' + (pctOf(q, q.guide[1]) - pctOf(q, q.guide[0])) + '%', brLabel: brLabel(q),
         band: fmt(hb.lo) + '–' + Math.round(hb.lo + step) + 'K', win: Math.round(B.win(hb.mid) * 100) + '%',
-        tip: 'position:absolute;z-index:2;top:30px;left:' + pos + '%;transform:translateX(-50%);background:#5E5C6E;color:#FFFFFF;border-radius:4px;padding:4px 8px;font-size:11px;line-height:1.35;display:flex;flex-direction:column;white-space:nowrap',
-        bars: B.bars.map((b, j) => ({ style: 'flex:1 1 0;min-width:0;border-radius:2px 2px 0 0;height:' + b.h + '%;background:' + barColor(b, j === hv) }))
+        leave: () => this.setState({ cb: null }),
+        tip: !on ? 'display:none' : 'position:absolute;z-index:3;pointer-events:none;left:' + pos + '%;bottom:calc(' + hb.h + '% + 9px);transform:translateX(-50%);background:#55536E;color:#FFFFFF;border-radius:6px;padding:5px 10px;font-size:12px;display:flex;gap:10px;white-space:nowrap',
+        tipArrow: !on ? 'display:none' : 'position:absolute;z-index:3;pointer-events:none;left:' + raw + '%;bottom:calc(' + hb.h + '% + 5px);width:8px;height:8px;background:#55536E;transform:translateX(-50%) rotate(45deg)',
+        bars: B.bars.map((b, j) => ({ enter: () => this.setState({ cb: { c: i, b: j } }), style: 'flex:1 1 0;min-width:0;border-radius:2px 2px 0 0;transition:background .12s;height:' + b.h + '%;background:' + barColor(b, j === hv) }))
       });
     });
 
     // header + chart for the shared detail view
-    let h = Object.assign(sp('c0', ''), { title: '', sub: '', hasC2: false, c1: { label: '', go: () => {} }, c2: { label: '', go: () => {} } });
-    let d = { rows: [] };
-    let ch = mkChart(qi, s.hover, null);
+    let h = Object.assign(sp('c0', ''), { title: '', sub: '', hasSub: true, hasLinks: false, hasStage: false, stage: '', hasC2: false, c1: { label: '', go: () => {} }, c2: { label: '', go: () => {} } });
+    let ch = mkChart(qi, s.hover, null, s.rh);
     if (isCandView) {
       const p = P[s.sel], fromS = s.page === 'searches' && s.ss !== null;
       h = Object.assign(sp('c' + s.sel, p.name), {
-        title: p.name, sub: p.role + ' · ' + p.geo + ' · ' + p.stage, hasC2: fromS,
+        title: p.name, sub: '', hasSub: false, hasLinks: true, hasStage: true, stage: p.stage, hasC2: fromS,
         c1: fromS ? { label: 'Active searches', go: to({ page: 'searches', ss: null, sel: null }) } : { label: 'Candidates', go: to({ page: 'candidates', ss: null, sel: null }) },
         c2: { label: S[p.q].title, go: to({ page: 'searches', ss: s.ss, sel: null }) }
       });
-      ch = mkChart(p.q, s.hover, p.exp);
-      const q = S[p.q];
-      const rng = (lo, hi) => 'position:absolute;left:' + pctOf(q, lo) + '%;width:' + (pctOf(q, hi) - pctOf(q, lo)) + '%;top:8px';
-      d = { rows: [
-        { label: 'Expectations', lo: fmt(p.exp[0]), hi: fmt(p.exp[1]), wrap: rng(p.exp[0], p.exp[1]), bar: 'height:10px;border-radius:5px;background:#E3B26B;border:1px solid #D9A94E;box-sizing:border-box' },
-        { label: 'Guidelines', lo: fmt(q.guide[0]), hi: fmt(q.guide[1]), wrap: rng(q.guide[0], q.guide[1]), bar: 'height:10px;border-radius:5px;background:#A9A2E6;border:1px solid #8A88A0;box-sizing:border-box' }
-      ] };
+      ch = mkChart(p.q, s.hover, p.exp, s.rh, p);
     } else if (isSearchView) {
       const q = S[s.ss];
       h = Object.assign(sp('s' + s.ss, q.title), {
         title: q.title, hasC2: false,
-        sub: q.geo + ' · ' + cnt(s.ss, 'active') + ' Active · ' + cnt(s.ss, 'pending') + ' Pending · ' + cnt(s.ss, 'draft') + ' Draft',
-        c1: { label: 'Active searches', go: to({ page: 'searches', ss: null, sel: null }) }
+        sub: q.watch ? q.geo : q.geo + ' · ' + cnt(s.ss, 'active') + ' Active · ' + cnt(s.ss, 'pending') + ' Pending · ' + cnt(s.ss, 'draft') + ' Draft',
+        hasSub: true, hasLinks: false, hasStage: !!q.watch, stage: 'Not an active search',
+        c1: q.watch ? { label: 'Home', go: to({ page: 'home', ss: null, sel: null }) } : { label: 'Active searches', go: to({ page: 'searches', ss: null, sel: null }) }
       });
     }
+
+
+    // ----- offer history: the two open offers, then a sample of recent decided ones -----
+    const PILL = {
+      Accepted: 'background:#E3F1E7;color:#1E6B3A', Declined: 'background:#F4F4F8;color:#5E5C6E',
+      Pending: 'background:#E7E4FA;color:#2A2088', Draft: 'background:#FFFFFF;color:#3B2FA8;outline:1.5px dashed #3B2FA8;outline-offset:-1.5px'
+    };
+    const hist = [
+      { c: 2, amt: 168, out: 'Draft', date: 'Dec 30' },
+      { c: 1, amt: 305, out: 'Pending', date: 'Dec 28' },
+      { name: 'Elena Marsh', e: [245, 275], q: 1, amt: 258, out: 'Accepted', date: 'Dec 19' },
+      { name: 'Tomás Rivera', e: [310, 340], q: 0, amt: 298, out: 'Declined', date: 'Dec 17' },
+      { name: 'Grace Lindqvist', e: [235, 260], q: 4, amt: 244, out: 'Accepted', date: 'Dec 12' },
+      { name: 'Omar Haddad', e: [335, 365], q: 2, amt: 322, out: 'Declined', date: 'Dec 9' },
+      { name: 'Nina Castellanos', e: [170, 190], q: 3, amt: 181, out: 'Accepted', date: 'Dec 4' },
+      { name: 'Wei Zhang', e: [255, 285], q: 1, amt: 241, out: 'Declined', date: 'Nov 26' },
+      { name: 'Hannah Brooks', e: [305, 335], q: 0, amt: 318, out: 'Accepted', date: 'Nov 21' },
+      { name: 'Samir Patel', e: [240, 265], q: 4, amt: 228, out: 'Declined', date: 'Nov 18' },
+      { name: 'Lucia Ferrante', e: [330, 360], q: 2, amt: 341, out: 'Accepted', date: 'Nov 13' },
+      { name: 'Ben Okoye', e: [170, 195], q: 3, amt: 162, out: 'Declined', date: 'Nov 7' }
+    ];
+    const hRows = hist.filter((r) => s.hf === 'all' || r.out === s.hf).map((r) => {
+      const cand = r.c !== undefined ? P[r.c] : null, q = S[cand ? cand.q : r.q];
+      const d = r.amt > q.guide[1] ? r.amt - q.guide[1] : r.amt < q.guide[0] ? r.amt - q.guide[0] : 0;
+      const name = cand ? cand.name : r.name, e = cand ? cand.exp : r.e;
+      return Object.assign(miniOf(q, e, r.amt), {
+        name: name, role: q.title, geo: q.geo, amt: fmt(r.amt), out: r.out, date: r.date,
+        vs: d === 0 ? '' : (d > 0 ? '+' : '−') + fmt(Math.abs(d)),
+        vsStyle: d === 0 ? 'display:none' : 'font-size:13px;font-weight:600;color:#B5471B;white-space:nowrap',
+        pill: 'border-radius:12px;padding:4px 10px;font-size:13px;font-weight:600;' + PILL[r.out],
+        link: !!cand, plain: !cand, label: 'Open ' + name,
+        open: cand ? to({ page: 'candidates', sel: r.c, ss: null }) : () => {}
+      });
+    });
+    const hFilters = [['all', 'All', ''], ['Accepted', 'Accepted', '113'], ['Declined', 'Declined', '134'], ['Pending', 'Pending', '1'], ['Draft', 'Draft', '1']].map((f) => {
+      const on = s.hf === f[0];
+      return {
+        label: f[1], cnt: f[2], on: on, pick: () => this.setState({ hf: f[0] }),
+        style: 'display:inline-flex;align-items:center;gap:8px;border-radius:18px;padding:7px 14px;font-size:14px;font-weight:600;border:1px solid ' + (on ? '#3B2FA8;background:#3B2FA8;color:#FFFFFF' : '#C9C6DC;background:#FFFFFF;color:#1B1A24'),
+        cntStyle: f[2] ? 'font-weight:500;opacity:0.75' : 'display:none'
+      };
+    });
+    const shown = hRows.length, total = { all: 249, Accepted: 113, Declined: 134, Pending: 1, Draft: 1 }[s.hf];
+    const hNote = (shown < total ? 'Showing the ' + shown + ' most recent of ' + total + '. ' : '') + 'Illustrative sample data for this prototype.';
 
     // ----- home extras -----
     const spark = (sr) => {
@@ -472,23 +696,26 @@ class Component extends DCLogic {
     };
     const wr = spark(ser(26, (i) => 38 + i * 0.28 + 3.2 * Math.sin(i * 1.4)));
     const mvDefs = [
-      { title: 'L5 Manager Operations', geo: 'Bay Area', up: true, offers: '125 offers', win: '24% win rate', sr: ser(26, (i) => 20 + i * 0.9 + 3 * Math.sin(i * 1.7)) },
-      { title: 'Data Scientist', geo: 'Bay Area', up: false, offers: '98 offers', win: '31% win rate', sr: ser(26, (i) => 50 - i * 0.9 + 3 * Math.sin(i * 1.9)) }
+      { title: 'L5 Manager Operations', geo: 'SF Bay Area', up: true, offers: '125 offers', win: '24% win rate', sr: ser(26, (i) => 20 + i * 0.9 + 3 * Math.sin(i * 1.7)) },
+      { title: 'Data Scientist', geo: 'SF Bay Area', up: false, offers: '98 offers', win: '31% win rate', sr: ser(26, (i) => 50 - i * 0.9 + 3 * Math.sin(i * 1.9)) }
     ];
     const movers = mvDefs.map((m) => {
       const k = spark(m.sr);
-      return { title: m.title, geo: m.geo, line: k.line, area: k.area, ex: k.ex, ey: k.ey, pct: '10%', offers: m.offers, win: m.win, rot: m.up ? '' : 'transform:rotate(180deg)',
+      const si = S.findIndex((q) => q.title === m.title);
+      return { open: si < 0 ? () => {} : to({ page: S[si].watch ? 'role' : 'searches', ss: si, sel: null }), title: m.title, geo: m.geo, line: k.line, area: k.area, ex: k.ex, ey: k.ey, pct: '10%', offers: m.offers, win: m.win, rot: m.up ? '' : 'transform:rotate(180deg)',
         chartLabel: 'Total comp for ' + m.title + ' in ' + m.geo + ' is ' + (m.up ? 'up' : 'down') + ' 10 percent' };
     });
 
     // ----- nav -----
     const navStyle = (on) => 'display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:8px;padding:12px 14px;font-size:16px;' + (on ? 'background:#E7E4FA;color:#2A2088;font-weight:600' : 'background:transparent;color:#1B1A24;font-weight:500');
+    // icons: Phosphor (regular weight), 256-unit grid, drawn as fills
     const navDefs = [
-      ['home', 'Home', 'M3 10 10 3l7 7v7H3z'],
-      ['candidates', 'Candidates', 'M7 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 17c0-3 2.2-5 5-5s5 2 5 5M14 8a2.4 2.4 0 1 0 0-4.8M15 12c2 .4 3 2 3 5'],
-      ['searches', 'Active searches', 'M3 7h14v9H3zM7 7V5h6v2']
+      ['home', 'Home', 'M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z'],
+      ['candidates', 'Candidates', 'M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z'],
+      ['searches', 'Active searches', 'M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72v41.61A184,184,0,0,1,128,136a184.07,184.07,0,0,1-88-22.38V72Zm0,128H40V131.64A200.19,200.19,0,0,0,128,152a200.25,200.25,0,0,0,88-20.37V200ZM104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112Z'],
+      ['history', 'Offer history', 'M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z']
     ];
-    const settingsDef = ['settings', 'Settings', 'M8.76 4.64L8.96 2.07L11.04 2.07L11.24 4.64A5.5 5.5 0 0 1 12.91 5.34L14.87 3.65L16.35 5.13L14.66 7.09A5.5 5.5 0 0 1 15.36 8.76L17.93 8.96L17.93 11.04L15.36 11.24A5.5 5.5 0 0 1 14.66 12.91L16.35 14.87L14.87 16.35L12.91 14.66A5.5 5.5 0 0 1 11.24 15.36L11.04 17.93L8.96 17.93L8.76 15.36A5.5 5.5 0 0 1 7.09 14.66L5.13 16.35L3.65 14.87L5.34 12.91A5.5 5.5 0 0 1 4.64 11.24L2.07 11.04L2.07 8.96L4.64 8.76A5.5 5.5 0 0 1 5.34 7.09L3.65 5.13L5.13 3.65L7.09 5.34A5.5 5.5 0 0 1 8.76 4.64ZM12.5 10a2.5 2.5 0 1 0-5 0a2.5 2.5 0 1 0 5 0Z'];
+    const settingsDef = ['settings', 'Settings', 'M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z'];
     const mk = (x) => ({ label: x[1], icon: x[2], go: to({ page: x[0], sel: null, ss: null }), style: navStyle(s.page === x[0]) });
     const nav = navDefs.map(mk);
     const settings = mk(settingsDef);
@@ -516,7 +743,7 @@ class Component extends DCLogic {
             }, 1800);
           }
         },
-        go: isCand ? to({ page: 'candidates', sel: i, ss: null }) : to({ page: 'searches', ss: i, sel: null }),
+        go: isCand ? to({ page: 'candidates', sel: i, ss: null }) : to({ page: S[i].watch ? 'role' : 'searches', ss: i, sel: null }),
         wrap: 'display:flex;align-items:center;border-radius:8px;transition:opacity 0.2s;opacity:' + (pend ? '0.55' : '1') + ';' + (on ? 'background:#E7E4FA' : 'background:transparent'),
         style: 'flex:1;min-width:0;text-align:left;border:0;background:transparent;padding:9px 14px 9px 6px;font-size:15px;' + (on ? 'color:#2A2088;font-weight:600' : 'color:#1B1A24;font-weight:400')
       });
@@ -524,25 +751,24 @@ class Component extends DCLogic {
 
     return {
       noFavs: s.favs.length === 0,
-      nav, people, recent, searches, qRows, favs, settings, movers, wr, h, d, ch,
+      nav, people, recent, searches, qRows, favs, settings, movers, wr, h, ch,
       isHome: s.page === 'home',
       isList: s.page === 'candidates' && s.sel === null,
       isSearchList: s.page === 'searches' && s.ss === null && s.sel === null,
-      isDetail: isCandView || isSearchView, isCandView, isSearchView,
+      isDetail: isCandView || isSearchView, isCandView, isSearchView, hasCands: isSearchView && !S[s.ss].watch,
       isOther: s.page === 'settings',
+      isHistory: s.page === 'history', hRows, hFilters, hNote,
+      goHistory: to({ page: 'history', sel: null, ss: null }),
       otherTitle: 'Settings',
       goHome: to({ page: 'home', sel: null, ss: null }),
       menuOpen: s.menuOpen,
       toggleMenu: () => this.setState({ menuOpen: !s.menuOpen }),
-      closeMenu: () => this.setState({ menuOpen: false }),
-      hasToast: s.toast.length > 0, toast: s.toast,
-      dismiss: () => this.setState({ toast: '' }),
-      createOffer: () => this.setState({ toast: 'The offer builder is the next step and is not in this prototype.' })
+      closeMenu: () => this.setState({ menuOpen: false })
     };
   }
 }
 </script>
 <script src="../shared/demo-shell.js?v=3"></script>
-<script src="tour.js"></script>
+<script src="tour.js?v=2"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 (function(){
   const host=document.getElementById('host');
   const app=mountPrototype(Component,document.getElementById('tpl'),host);
-  const FIRST={favs:['c0','c4','c5'],pending:[],page:'home',sel:null,ss:null,hover:null,toast:'',menuOpen:false};
+  const FIRST={favs:['c0','c4','c5'],pending:[],page:'home',sel:null,ss:null,hover:null,rh:null,cb:null,hf:'all',offer:null,revise:false,panel:false,done:false,menuOpen:false};
 
   /* keep the address bar in step with the page */
   const slug=n=>n.toLowerCase().replace(/[^a-z]+/g,'-');
@@ -10,7 +10,8 @@
   window.onAppUpdate=s=>{
     if(!shell)return;
     const P=[...host.querySelectorAll('h1')];
-    let u='trycompa.com/'+(s.page==='searches'?'searches':s.page);
+    let u='trycompa.com/'+(s.page==='role'?'roles':s.page==='history'?'offers':s.page);
+    if(s.sel===null&&s.ss!==null&&P[0])u+='/'+slug(P[0].textContent);
     if(s.sel!==null&&P[0])u='trycompa.com/candidates/'+slug(P[0].textContent);
     shell.setUrl(u);
   };
