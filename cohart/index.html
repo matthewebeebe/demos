@@ -479,6 +479,18 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
   .viewer.fs .rbar{left:auto;right:20px;transform:none}
   .viewer.fs .rbar.on{transform:none}
   .edx .edworks{margin-top:4px}
+  /* filters in the shared greys: line grey for what's selected, rule grey for the rest */
+  .bar{background:var(--gl)}
+  .bar.out{background:#e7e5e0}
+  .rail .sel{background:var(--gl)}
+  .thumb{border:2px solid var(--gl);box-shadow:none}
+  .rmax{background:#f3f2ef}
+  .rmin{background:#e7e5e0;box-shadow:inset 0 0 0 1.5px var(--gl)}
+  .hd{border:2px solid var(--gl);box-shadow:none}
+  .fields{align-items:center}
+  .fields .to{flex:none;font-size:12px;color:#6b6862}
+  .fields div{border-color:#e7e5e0}
+  .rmax{box-shadow:inset 0 0 0 1.5px var(--gl)}
 </style>
 <script>
 /* ---- primary-button colour from the art ----
@@ -572,7 +584,7 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
               <div class="st"><span>Price</span><span class="badge" id="bPrice">From your search</span></div>
               <div class="bars" id="bars"><div class="tip" id="tip"></div></div>
               <div class="rail"><div class="tr"></div><div class="sel" id="psel" style="left:9px;right:9px"></div><div class="thumb" id="pmin" style="left:9px"></div><div class="thumb" id="pmax" style="left:calc(100% - 9px)"></div><input class="rng" id="prMin" type="range" min="0" max="120000" step="1000" value="0" aria-label="Minimum price"><input class="rng" id="prMax" type="range" min="0" max="120000" step="1000" value="120000" aria-label="Maximum price"></div>
-              <div class="fields"><div id="pminT">Zilch</div><div id="pmaxT">Gagillions</div></div>
+              <div class="fields"><div id="pminT">Zilch</div><span class="to">to</span><div id="pmaxT">Gagillions</div></div>
             </div>
             <div class="sec" style="margin-top:10px">
               <div class="st"><span>Size</span><span class="badge" id="bSize">From your search</span></div>
@@ -1002,11 +1014,12 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
       /* MERCHANDISING: every experiment gets the same kind of module */
       await t.say('Every merchandising idea gets a consistent home.');
       const row = document.querySelector('.mrow'), pick3 = row.children[2];
-      scrollHome(row.offsetTop - 220, 1300); await t.sleep(1400);
+      scrollHome(row.offsetTop - 220, 2000); await t.sleep(2100);
       await t.move(pick3, 700); pick3.classList.add('hov'); await t.sleep(1700);
       pick3.classList.remove('hov'); await t.move({x:1180, y:560}, 500);
-      scrollHome($('mCats').offsetTop - 40, 1800); await t.sleep(2800);
-      scrollHome(0, 1200); await t.sleep(1400);
+      scrollHome($('mEd').offsetTop - 40, 2600); await t.sleep(4200);
+      scrollHome($('mCats').offsetTop - 40, 2200); await t.sleep(3200);
+      scrollHome(0, 2000); await t.sleep(2100);
 
       /* SEARCH: plain words become filters */
       await t.say('Search the way you’d say it.');
@@ -1110,6 +1123,34 @@ if (/[?&]mode=preview(?:&|$)/.test(location.search)) location.replace('tour.html
   btn.addEventListener('click', (e) => { e.stopPropagation(); v.classList.contains('fs') ? close() : open(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   window.CohartFS = { open, close };
+})();
+</script>
+<script>
+/* size picker: keep the Min and Max labels from landing on top of each other */
+(function(){
+  const cmin = document.getElementById('cmin'), cmax = document.getElementById('cmax'), pin = document.getElementById('pin'), rmin = document.getElementById('rmin');
+  if (!cmin || !cmax || !pin) return;
+  let busy = false;
+  const hit = (a, b) => !(a.right + 4 < b.left || b.right + 4 < a.left || a.bottom + 2 < b.top || b.bottom + 2 < a.top);
+  function fix(){
+    if (busy) return; busy = true;
+    const t1 = cmin.style.transition, t2 = cmax.style.transition; cmin.style.transition = cmax.style.transition = 'none';
+    const mx = cmax.getBoundingClientRect(), pb = pin.getBoundingClientRect(), out = (c) => c.left < pb.left - 1 || c.top < pb.top - 1;
+    const c0 = cmin.getBoundingClientRect();
+    if (hit(c0, mx) || out(c0)) {
+      const r = rmin.getBoundingClientRect(), p = pin.getBoundingClientRect(), k = p.width / pin.offsetWidth || 1;
+      const tries = [
+        {left:(r.right - p.left) / k + 12 + 'px', top:'4px', right:'auto', bottom:'auto', textAlign:'left'},
+        {left:'4px', top:(r.bottom - p.top) / k + 8 + 'px', right:'auto', bottom:'auto', textAlign:'left'}
+      ];
+      for (const s of tries) { Object.assign(cmin.style, s); const c = cmin.getBoundingClientRect(); if (!hit(c, mx) && !out(c)) break; }
+    }
+    const hm = document.getElementById('hmin').getBoundingClientRect(), rx = document.getElementById('rmax').getBoundingClientRect(), pk = pin.getBoundingClientRect(), kk = pk.width / pin.offsetWidth || 1;
+    if (hit(cmax.getBoundingClientRect(), hm) || hit(cmax.getBoundingClientRect(), cmin.getBoundingClientRect())) Object.assign(cmax.style, {top:(rx.bottom - pk.top) / kk + 14 + 'px', bottom:'auto', left:'auto', right:(pk.right - rx.right) / kk + 'px', textAlign:'right'});
+    cmin.offsetWidth; cmin.style.transition = t1; cmax.style.transition = t2;
+    setTimeout(() => { busy = false; }, 0);
+  }
+  new MutationObserver(() => requestAnimationFrame(fix)).observe(pin, {subtree:true, attributes:true, attributeFilter:['style'], childList:true, characterData:true});
 })();
 </script>
 </body>
